@@ -1,19 +1,46 @@
 import Link from 'next/link';
 import { publicGuides } from '../../../lib/public/guides';
-import { codeReference, searchGuides } from '../../../lib/public/search';
-export function SearchResults({query}:{query:string}) {
- const ref = codeReference(query);
- const results = searchGuides(query);
- const fallback = results.length === 0;
- return <section aria-labelledby="results-heading">
-  <h2 id="results-heading" className="text-2xl font-bold text-navy-800">{!query ? 'Browse the available guides' : ref ? `Look up ${query.trim()} on the remittance` : fallback ? 'No matching guide found' : `Guides related to “${query}”`}</h2>
-  <p className="mb-5 mt-3 text-sm leading-relaxed text-slate-600">{ref ? 'Start with the official entry. The guides below are starting points based on your situation, not an interpretation of that code.' : fallback && query ? 'We do not have a guide matching that search. These starting points may help you work out what to check next.' : 'Search covers the original guides published here. A matching topic does not establish which rule applies to your claim.'}</p>
-  {ref && <div className="mb-6 rounded-xl border border-slate-200 p-5">
-    <p>On the X12 list, find <strong>{ref.id}</strong> in the code column and read any usage notes and dates for that entry. Match it to the affected claim or service line on your notice.</p>
-    <a className="mt-3 inline-block font-semibold text-navy-700 underline" href={ref.url} referrerPolicy="no-referrer">Open X12’s {ref.source} list</a>
-  </div>}
-  {fallback && query && <h3 className="mb-3 font-semibold text-navy-800">Suggested starting points</h3>}
-  <ul className="space-y-4">{(fallback ? publicGuides : results).map(g=><li key={g.slug} className="rounded-xl border border-slate-200 bg-white p-5"><Link className="font-bold text-navy-800 underline" href={`/guides/${g.slug}`}>{g.title}</Link><p className="mt-2 text-slate-600">{g.summary}</p></li>)}</ul>
-  <p className="mt-6 text-slate-600">Not sure where to start? <Link href="/tools/evidence-checklist" className="font-semibold text-navy-700 underline">Build an evidence checklist</Link>.</p>
- </section>;
+import { codeReferences, isRecordsAccessQuestion, searchGuides } from '../../../lib/public/search';
+
+const noticeLinks = [
+  { text: 'I have an acknowledgment and am still waiting for a decision.', href: '/guides/find-the-claim-response#finding-3' },
+  { text: 'The payer used different information than we submitted.', href: '/guides/choose-a-correction-or-review#finding-3' },
+  { text: 'The notice gives a time limit and I need its starting date.', href: '/guides/build-a-deadline-evidence-record#finding-2' },
+  { text: 'The health plan asks whether this service was for a work injury.', href: '/guides/workers-comp-medical-claim#first-check' },
+  { text: 'The payer says this service duplicates an earlier claim.', href: '/guides/trace-a-duplicate-claim#first-check' },
+  { text: 'We have an authorization letter for a denied hospital outpatient claim.', href: '/guides/compare-a-prior-authorization-with-the-claim#first-check' },
+  { text: 'Medicare lists another insurer as primary.', href: '/guides/medicare-other-insurance-primary#first-check' },
+  { text: 'The reviewer is still asking for medical records.', href: '/guides/trace-a-medical-records-request#first-check' },
+  { text: 'The plan says coverage ended before this visit.', href: '/guides/check-coverage-on-the-service-date#first-check' },
+];
+
+export function SearchResults({ query }: { query: string }) {
+  const refs = codeReferences(query);
+  const results = query ? searchGuides(query) : publicGuides;
+  const needsDirection = Boolean(query) && results.length === 0;
+  let heading = 'Browse the available guides';
+  if (refs.length) heading = 'Look up ' + query.trim() + ' on the remittance';
+  else if (query) heading = needsDirection ? 'No matching guide found' : 'Guides related to “' + query + '”';
+
+  return <section aria-labelledby="results-heading">
+    <h2 id="results-heading" tabIndex={-1} className="break-words text-2xl font-bold text-navy-800">{heading}</h2>
+    {refs.map(ref => <div key={ref.source + ref.id} className="my-5 rounded-xl border border-slate-200 bg-white p-5">
+      <p>Look for <strong>{ref.id}</strong> in the official {ref.source} list. Check the entry’s dates and notes against the affected service line.</p>
+      <a className="mt-3 inline-block font-semibold text-navy-700 underline" href={ref.url} referrerPolicy="no-referrer">Open X12’s {ref.source} list for {ref.id}</a>
+    </div>)}
+    {needsDirection ? <>
+      {refs.length > 0 ? <p className="mb-4 text-slate-600">Choose a guide using the wording of your notice. These are possible starting points, not an interpretation of that code.</p> : <p className="my-4 text-slate-600">{isRecordsAccessQuestion(query) ? 'Our records guide covers a Medicare reviewer asking a provider for documentation. We do not yet have a guide to retaining records or obtaining personal copies.' : 'We have no guide matching that search.'} If one of these statements describes your notice, it will take you to the relevant check.</p>}
+      <h3 className="mt-5 text-lg font-bold text-navy-800">What does your notice say?</h3>
+      <ul className="mt-2 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white px-5">
+        {noticeLinks.map(link => <li key={link.href}><Link className="block py-3 font-semibold text-navy-700 underline" href={link.href}>{link.text}</Link></li>)}
+      </ul>
+    </> : <>
+      <p className="my-4 text-slate-600">Choose the question that matches the response you received.</p>
+      <ul className="space-y-4">{results.map(g => <li key={g.slug} className="rounded-xl border border-slate-200 bg-white p-5">
+        <Link className="font-bold text-navy-800 underline" href={'/guides/' + g.slug}>{g.title}</Link>
+        <p className="mt-2 text-slate-600">{g.summary}</p>
+      </li>)}</ul>
+    </>}
+    <p className="mt-6 text-slate-600">Still unsure which record you have? <Link href="/tools/evidence-checklist" className="font-semibold text-navy-700 underline">Build an evidence checklist</Link>.</p>
+  </section>;
 }

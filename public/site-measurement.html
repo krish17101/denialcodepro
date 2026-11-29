@@ -6,7 +6,13 @@
   if (location.origin !== 'https://denialcodepro.com' || window.top === window.self || location.search) return;
   var pages = {
     home: '/', guides: '/guides', response: '/guides/find-the-claim-response',
-    correction: '/guides/choose-a-correction-or-review', deadline: '/guides/build-a-deadline-evidence-record'
+    correction: '/guides/choose-a-correction-or-review', deadline: '/guides/build-a-deadline-evidence-record',
+    'work': '/guides/workers-comp-medical-claim',
+    'coverage': '/guides/check-coverage-on-the-service-date',
+    'duplicate': '/guides/trace-a-duplicate-claim',
+    'authorization': '/guides/compare-a-prior-authorization-with-the-claim',
+    'payer-order': '/guides/medicare-other-insurance-primary',
+    'records': '/guides/trace-a-medical-records-request'
   };
   var id = location.hash.slice(1);
   if (!Object.hasOwn(pages, id)) return;

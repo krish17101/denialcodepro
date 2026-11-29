@@ -3,7 +3,46 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { brand, origin, pageSeo } from '../../lib/public/page-seo';
 import { StructuredData } from '../components/StructuredData';
-import { getPublicGuide, publicGuides } from '../../lib/public/guides';
+import { getPublicGuide } from '../../lib/public/guides';
+
+const followUps: Record<string, { slug: string; finding: number }[]> = {
+  'find-the-claim-response': [
+    { slug: 'choose-a-correction-or-review', finding: 2 },
+    { slug: 'trace-a-duplicate-claim', finding: 4 },
+  ],
+  'choose-a-correction-or-review': [
+    { slug: 'find-the-claim-response', finding: 2 },
+    { slug: 'build-a-deadline-evidence-record', finding: 5 },
+  ],
+  'build-a-deadline-evidence-record': [
+    { slug: 'choose-a-correction-or-review', finding: 4 },
+    { slug: 'trace-a-medical-records-request', finding: 4 },
+  ],
+  'workers-comp-medical-claim': [
+    { slug: 'check-coverage-on-the-service-date', finding: 5 },
+    { slug: 'medicare-other-insurance-primary', finding: 5 },
+  ],
+  'check-coverage-on-the-service-date': [
+    { slug: 'medicare-other-insurance-primary', finding: 1 },
+    { slug: 'find-the-claim-response', finding: 4 },
+  ],
+  'trace-a-duplicate-claim': [
+    { slug: 'find-the-claim-response', finding: 3 },
+    { slug: 'choose-a-correction-or-review', finding: 2 },
+  ],
+  'compare-a-prior-authorization-with-the-claim': [
+    { slug: 'trace-a-medical-records-request', finding: 3 },
+    { slug: 'choose-a-correction-or-review', finding: 4 },
+  ],
+  'medicare-other-insurance-primary': [
+    { slug: 'check-coverage-on-the-service-date', finding: 2 },
+    { slug: 'choose-a-correction-or-review', finding: 4 },
+  ],
+  'trace-a-medical-records-request': [
+    { slug: 'build-a-deadline-evidence-record', finding: 2 },
+    { slug: 'choose-a-correction-or-review', finding: 4 },
+  ],
+};
 
 // Keep the released URLs as concrete routes on both hosting platforms.
 function guide(slug: string) {
@@ -27,16 +66,20 @@ export function GuideArticle({ slug }: { slug: string }) {
       inLanguage: 'en-US', author: publisher, publisher, citation: g.sourceLinks.map(s => s.url) },
     { '@type': 'BreadcrumbList', itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: origin + c.path })) }
   ] };
-  const relatedGuides = publicGuides.filter(entry => entry.slug !== g.slug);
+  const relatedGuides = followUps[g.slug].map(({ slug, finding }) => {
+    const entry = guide(slug);
+    return { entry, finding, question: entry.branches[finding - 1].finding };
+  });
 
   return (
-    <main id="main-content" tabIndex={-1} className="mx-auto max-w-4xl px-5 py-12">
+    <main id="main-content" tabIndex={-1} className="mx-auto max-w-4xl px-5 py-6 sm:py-12">
       <StructuredData data={graph} />
       <nav aria-label="Breadcrumb"><ol className="flex flex-wrap gap-x-2 gap-y-1 text-sm text-slate-600">
-        {crumbs.map((c, i) => <li key={c.path}>{i > 0 && <span aria-hidden="true" className="mr-2">/</span>}{i === crumbs.length - 1 ? <span aria-current="page">{c.name}</span> : <Link className="font-semibold text-navy-700 underline" href={c.path}>{c.name}</Link>}</li>)}
+        {crumbs.map((c, i) => <li key={c.path} className={i === crumbs.length - 1 ? 'hidden sm:list-item' : undefined}>{i > 0 && <span aria-hidden="true" className="mr-2">/</span>}{i === crumbs.length - 1 ? <span aria-current="page">{c.name}</span> : <Link className="font-semibold text-navy-700 underline" href={c.path}>{c.name}</Link>}</li>)}
       </ol></nav>
       <h1 className="mt-5 text-3xl font-bold leading-tight text-navy-800 sm:text-4xl">{g.title}</h1>
-      <p className="mt-4 text-lg text-slate-600">{g.summary}</p>
+      <a href="#next-steps" className="mt-2 inline-flex min-h-11 items-center font-semibold text-navy-700 underline">Choose your next step</a>
+      <p className="mt-2 text-lg text-slate-600">{g.summary}</p>
       <p className="mt-3 text-sm text-slate-500">By <Link href="/about" className="underline">DenialCodePro</Link> · <Link href="/methodology" className="underline">Editorial approach</Link> · Workflow updated {g.updatedOn ?? '27 October 2026'} · Fictional examples</p>
 
       <section id="first-check" tabIndex={-1} className="scroll-mt-24 mt-7 rounded-xl border border-emerald-200 bg-emerald-50 p-6">
@@ -46,7 +89,7 @@ export function GuideArticle({ slug }: { slug: string }) {
       </section>
 
       <nav aria-label="On this page" className="mt-6 flex flex-wrap gap-x-4 gap-y-2 text-sm font-semibold text-navy-700">
-        <a href="#next-steps" className="inline-flex min-h-11 items-center underline">Choose your next step</a>
+
         <a href="#detailed-checks" className="inline-flex min-h-11 items-center underline">Detailed checks</a>
         {g.recordFields?.length ? <a href="#deadline-record" className="inline-flex min-h-11 items-center underline">Deadline record</a> : null}
         <a href="#examples" className="inline-flex min-h-11 items-center underline">Examples</a>
@@ -74,7 +117,10 @@ export function GuideArticle({ slug }: { slug: string }) {
               <h3 className="font-bold text-navy-800">If: {b.finding}</h3>
               <p className="mt-3 text-slate-700"><strong>Then:</strong> {b.action}</p>
               <p className="mt-3 text-sm text-slate-600"><strong>Keep:</strong> {b.keep}</p>
-              <a href="#next-steps" className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-navy-700 underline">Choose a different finding</a>
+              <div className="mt-3 flex flex-wrap gap-x-5">
+                <Link href={`/tools/evidence-checklist#from=${g.slug}&finding=${index + 1}`} className="inline-flex min-h-11 items-center font-semibold text-navy-700 underline">Build a checklist for this finding</Link>
+                <a href="#next-steps" className=" inline-flex min-h-11 items-center text-sm font-semibold text-navy-700 underline">Choose a different finding</a>
+              </div>
             </article>
           ))}
         </div>
@@ -118,13 +164,21 @@ export function GuideArticle({ slug }: { slug: string }) {
         <Link href="/tools/evidence-checklist" className="mt-7 inline-block rounded-lg bg-navy-800 px-5 py-3 font-semibold text-white">Build your evidence checklist</Link>
       </section>
 
+      <section aria-labelledby="guide-feedback" className="mt-8 border-t border-slate-200 pt-6">
+        <h2 id="guide-feedback" className="text-xl font-bold text-navy-800">Did you find your next step?</h2>
+        <p className="mt-2 text-sm text-slate-600">Choose an answer to open an email draft. Leave out patient and claim details.</p>
+        <ul className="mt-2 flex flex-wrap gap-x-5">{['Found my next step', 'Wrong payer or program', 'Next step unclear'].map(answer =>
+          <li key={answer}><a className="inline-flex min-h-11 items-center font-semibold text-navy-700 underline" href={'mailto:denialcodepro@gmail.com?subject=' + encodeURIComponent(g.slug + ' — ' + answer)}>{answer}</a></li>
+        )}</ul>
+      </section>
+
       <nav aria-label="Related investigation guides" className="mt-10 border-t border-slate-200 pt-7">
         <h2 className="text-xl font-bold text-navy-800">Continue with a related guide</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          {relatedGuides.map(entry => (
-            <Link key={entry.slug} href={`/guides/${entry.slug}`} className="rounded-xl border border-slate-200 bg-white p-5 hover:border-emerald-600">
+          {relatedGuides.map(({ entry, finding, question }) => (
+            <Link key={entry.slug} href={`/guides/${entry.slug}#finding-${finding}`} className="rounded-xl border border-slate-200 bg-white p-5 hover:border-emerald-600">
               <span className="font-semibold text-navy-700 underline">{entry.title}</span>
-              <span className="mt-2 block text-sm leading-relaxed text-slate-600">{entry.summary}</span>
+              <span className="mt-2 block text-sm leading-relaxed text-slate-600">{question}</span>
             </Link>
           ))}
         </div>

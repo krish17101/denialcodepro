@@ -4,6 +4,7 @@ from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote
 import json
 import argparse
+import re
 import hashlib
 import os
 import sys
@@ -58,11 +59,14 @@ for route, file in sorted(pages.items()):
 notice=root/'public/third-party-notices.txt'
 assert notice.is_file() and notice.stat().st_size > 0, 'missing third-party notice asset'
 known=set(pages)|{'/search','/third-party-notices.txt'}
+documents = {}
+for route, file in pages.items():
+    page=Page(); page.feed(file.read_text()); documents[route]=page
 checks=0
 titles=set()
 descriptions=set()
 for route,file in sorted(pages.items()):
-    p=Page();p.feed(file.read_text())
+    p=documents[route]
     assert p.h1==1,(route,'h1',p.h1);assert p.main==1,(route,'main',p.main)
     assert 'main-content' in p.ids,(route,'skip target')
     assert len(p.ids)==len(set(p.ids)),(route,'duplicate IDs')
@@ -81,7 +85,14 @@ for route,file in sorted(pages.items()):
         u=urlsplit(href)
         if u.scheme or u.netloc:continue
         if u.path:assert unquote(u.path) in known,(route,'broken internal target',href)
-        elif u.fragment:assert unquote(u.fragment) in p.ids,(route,'missing anchor',href)
+        if not u.fragment:continue
+        if u.path == '/tools/evidence-checklist' and u.fragment.startswith('from='):
+            context = re.fullmatch(r'from=([a-z0-9-]+)&finding=([1-9][0-9]?)', u.fragment)
+            assert context and route == '/guides/'+context[1],(route,'invalid finding context',href)
+            assert 'finding-'+context[2] in p.ids,(route,'unknown finding',href)
+        else:
+            target = documents[u.path or route]
+            assert unquote(u.fragment) in target.ids,(route,'missing anchor',href)
     checks+=1;print('PASS',route,'headings, landmarks, IDs, internal links and metadata')
 print(json.dumps({'pages_passed':checks,'failed':0,'scope':'All generated HTML pages. Dynamic search separately covered by server-rendered tests; no live HTTP or browser claims.'}))
 

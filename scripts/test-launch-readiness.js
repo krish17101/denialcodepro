@@ -17,7 +17,11 @@ for (const stage of ['unknown', 'front', 'adjudicated']) for (const scope of ['u
   if (scope === 'unknown') assert(steps.some(s => s.includes('Establish the payer')));
   if (finding === 'unknown') assert(steps.some(s => s.includes('unknown or conflicting')));
   if (finding === 'discrepancy' && (scope === 'unknown' || stage === 'unknown')) assert(steps.some(s => s.includes('before choosing a submission method')));
-  if (finding === 'accurate') assert(steps.some(s => s.includes('available to your role')));
+  if (finding === 'accurate') {
+    const expected = {front: 'triggered the rejection', unknown: 'identify the response', adjudicated: 'available to your role'};
+    assert(steps.some(s => s.includes(expected[stage])));
+    if (stage !== 'adjudicated') assert(steps.every(s => !/appeal|reconsideration/i.test(s)));
+  }
  });
 }
 test('analytics excludes previews and unknown hosts', () => { const { analyticsProduction } = require('../lib/public/analytics-environment.cjs'); for (const env of [{}, {NODE_ENV:'production', NETLIFY:'true', CONTEXT:'deploy-preview'}, {NODE_ENV:'production', VERCEL_ENV:'production'}]) assert.equal(analyticsProduction(env),false); });

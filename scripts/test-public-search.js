@@ -17,25 +17,67 @@ function load(file) {
  };
  new Function('require','module','exports',source)(resolve,mod,mod.exports); return mod.exports;
 }
-const {searchGuides,isCodeQuery,normalizeQuery}=load('lib/public/search.ts');
+const {searchGuides,isCodeQuery,normalizeQuery,codeReferences}=load('lib/public/search.ts');
 const {SearchResults}=load('app/components/v3/SearchResults.tsx');
 const {SearchBox}=load('app/components/v3/SearchBox.tsx');
 let count=0;
 function test(name,fn){fn();count++;console.log('PASS '+name);}
-for(const [query,slug] of [['appeal deadline','build-a-deadline-evidence-record'],['corrected claim','choose-a-correction-or-review'],['clearinghouse rejection','find-the-claim-response'],['ERA','find-the-claim-response'],['late filing','build-a-deadline-evidence-record'],['replacement','choose-a-correction-or-review'],['workers comp','workers-comp-medical-claim'],['work injury','workers-comp-medical-claim']])test('ranking: '+query,()=>assert.equal(searchGuides(query)[0].slug,slug));
+for(const [query,slug] of [['appeal deadline','build-a-deadline-evidence-record'],['corrected claim','choose-a-correction-or-review'],['clearinghouse rejection','find-the-claim-response'],['ERA','find-the-claim-response'],['late filing','build-a-deadline-evidence-record'],['replacement','choose-a-correction-or-review'],['workers comp','workers-comp-medical-claim'],['work injury','workers-comp-medical-claim'],['coverage ended','check-coverage-on-the-service-date'],['inactive eligibility','check-coverage-on-the-service-date'],['COBRA','check-coverage-on-the-service-date']])test('ranking: '+query,()=>assert.equal(searchGuides(query)[0].slug,slug));
 for(const q of ['CO-29','carc 16','N123','96'])test('code is not a guide match: '+q,()=>{assert(isCodeQuery(q));assert.equal(searchGuides(q).length,0);});
 test('case and whitespace',()=>assert.deepEqual(searchGuides('  CORRECTED CLAIM  '),searchGuides('corrected claim')));
 test('empty query',()=>assert.equal(searchGuides('   ').length,0));
 test('unrelated query',()=>assert.equal(searchGuides('pancakes').length,0));
 test('stop words alone',()=>assert.equal(searchGuides('how do i').length,0));
+test('incidental denial wording alone cannot match an unsupported issue', () => assert.equal(searchGuides('unbundling penalty denied').length, 0));
+for (const query of ['payer never received claim', 'claim not on file', 'claim was not received', 'insurance cannot find the claim']) {
+  test('trace original submission: ' + query, () => assert.equal(searchGuides(query)[0]?.slug, 'find-the-claim-response'));
+}
+for (const query of ['how to resolve duplicate claim denial', 'claim billed twice', 'duplicate claim']) {
+  test('find the original claim: ' + query, () => assert.equal(searchGuides(query)[0]?.slug, 'trace-a-duplicate-claim'));
+}
+for (const query of ['prior authorization approved but claim denied', 'missing prior authorization', 'preauthorization', 'UTN']) {
+  test('find the hospital outpatient authorization guide: ' + query, () => assert.equal(searchGuides(query)[0]?.slug, 'compare-a-prior-authorization-with-the-claim'));
+}
+test('short denied-claim query still finds the response guide', () => assert.equal(searchGuides('claim denied')[0]?.slug, 'find-the-claim-response'));
+test('description query opens the official reference', () => assert(isCodeQuery('co 19 denial code description')));
 test('query length bounded',()=>assert.equal(normalizeQuery('x'.repeat(500)).length,180));
 const render = query => renderToStaticMarkup(React.createElement(SearchResults,{query}));
-test('unmatched suggestions labeled honestly',()=>{const html=render('pancakes');assert(html.includes('No matching guide found'));assert(html.includes('Suggested starting points'));});
+test('unmatched suggestions labeled honestly',()=>{const html=render('pancakes');assert(html.includes('No matching guide found'));assert(html.includes('What does your notice say?'));});
 test('code query has scope notice',()=>assert(render('CO-29').includes('not an interpretation of that code')));
 for (const [q,id,list] of [['CO-19','19','claim-adjustment-reason-codes'],['co 22 denial code','22','claim-adjustment-reason-codes'],['RARC MA01','MA01','remittance-advice-remark-codes']]) test('official source for '+q,()=>{const html=render(q);assert(html.includes('https://x12.org/codes/'+list));assert(html.includes('<strong>'+id+'</strong>'));});
 test('identifier-like patient number is not a code',()=>assert(!isCodeQuery('123456789')));
 test('empty search browses guides',()=>assert(render('').includes('Browse the available guides')));
 test('query escaped in rendered output',()=>{const html=render('<img src=x onerror=alert(1)> deadline');assert(!html.includes('<img'));assert(html.includes('&lt;img'));});
-test('search retains query and uses GET',()=>{const html=renderToStaticMarkup(React.createElement(SearchBox,{initialQuery:'corrected claim'}));assert(html.includes('value="corrected claim"'));assert(html.includes('method="get"'));assert(html.includes('>Search</button>'));});
-test('suggestions never leave published guides',()=>{for(const q of ['deadline','rejection','correction','appeal'])for(const g of searchGuides(q))assert(['find-the-claim-response','choose-a-correction-or-review','build-a-deadline-evidence-record','workers-comp-medical-claim'].includes(g.slug));});
+test('search retains input and omits raw text from a fallback GET',()=>{const html=renderToStaticMarkup(React.createElement(SearchBox,{initialQuery:'corrected claim'}));assert(html.includes('value="corrected claim"'));assert(html.includes('method="get"'));assert(!html.includes('name="q"'));assert(html.includes('>Search</button>'));});
+const published = new Set(load('lib/public/guides.ts').publicGuides.map(g => g.slug));
+const newCases = [
+ ['insurance cant find my claim', 'find-the-claim-response'],
+ ["insurance can’t find my claim", 'find-the-claim-response'],
+ ['payer says another insurance is primary', 'medicare-other-insurance-primary'],
+ ['coordination of benefits denial', 'medicare-other-insurance-primary'],
+ ['medical records already sent but claim denied', 'trace-a-medical-records-request'],
+ ['additional documentation request', 'trace-a-medical-records-request'],
+ ['duplicate cliam', 'trace-a-duplicate-claim'],
+ ['prior auth denied after approval', 'compare-a-prior-authorization-with-the-claim'],
+];
+for (const [query, slug] of newCases) test('visitor wording: ' + query, () => {
+  const results = searchGuides(query);
+  assert.equal(results[0]?.slug, slug);
+  assert(results.every(g => published.has(g.slug)));
+});
+for (const [query, expected] of [
+ ['What does CO-19 mean?', ['19']], ['CO-19 with N123', ['19','N123']],
+ ['CO-19 / CO19', ['19']], ['What do CO-19 and N123 mean?', ['19','N123']],
+ ['my account number is 19', []], ['CO-19 and no receipt', []],
+]) test('parse complete expression: ' + query, () => assert.deepEqual(codeReferences(query).map(r => r.id), expected));
+for (const query of ['medical records retention', 'how long should we keep medical records', 'how do I obtain my medical records']) {
+  test('unsupported records question: ' + query, () => {
+    assert.equal(searchGuides(query).length, 0);
+    assert(render(query).includes('obtaining personal copies'));
+  });
+}
+test('multiple codes open their respective official lists', () => {
+  const html = render('CO-19 with N123');
+  assert(html.includes('claim-adjustment-reason-codes') && html.includes('remittance-advice-remark-codes'));
+});
 console.log(JSON.stringify({passed:count,failed:0,scope:'Search ranking, scope, escaping and server-rendered controls; not browser interaction tests'}));

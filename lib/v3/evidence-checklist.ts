@@ -19,8 +19,13 @@ export function buildEvidenceChecklist(state: EvidenceState) {
       ? 'Confirm the payer’s correction method and claim linkage before submitting supported changes. A correction, replacement, and new claim are not interchangeable.'
       : 'Resolve the missing response or payer requirements before choosing a submission method. A discrepancy alone does not establish that method.');
   } else if (state.finding === 'accurate') {
-    steps.push('Obtain the precise decision rationale and compare its scope and effective period with the reported facts. Keep contradictory evidence visible.');
-    steps.push('Establish whether a processing inquiry, reconsideration, or appeal is available to your role and what each route requires. Do not repeatedly send an unchanged claim.');
+    if (state.stage === 'front') {
+      steps.push('Ask the sender which field and value triggered the rejection. Compare what it received with the saved outbound submission. If both are accurate, ask how it can trace or resolve the edit. Keep the original data and the trace reference.');
+    } else if (state.stage === 'adjudicated') {
+      steps.push('Ask which fact or policy the payer used for the affected line. If the original data was accurate, ask which inquiry or review route is available to your role, what evidence it accepts and how to link the request to the original claim.');
+    } else {
+      steps.push('Obtain the actual acknowledgment, status response or payment decision. Ask the sender what happened to this submission and which record shows it. Keep the verified claim details while you identify the response.');
+    }
   } else steps.push('Reconcile the source record, outbound claim, and payer response. Do not choose a correction or dispute branch while those facts remain unknown or conflicting.');
   steps.push('Confirm the applicable deadline, triggering event, counting method, and supported exceptions promptly. Do not assume an inquiry pauses a deadline.');
   steps.push('Retain the rule, contact reference, submission contents and receipt evidence in your approved systems. Review the next response; submission does not guarantee payment.');

@@ -10,6 +10,12 @@ const pages: Record<string, string> = {
   '/guides/find-the-claim-response': 'response',
   '/guides/choose-a-correction-or-review': 'correction',
   '/guides/build-a-deadline-evidence-record': 'deadline',
+  '/guides/workers-comp-medical-claim': 'work',
+  '/guides/check-coverage-on-the-service-date': 'coverage',
+  '/guides/trace-a-duplicate-claim': 'duplicate',
+  '/guides/compare-a-prior-authorization-with-the-claim': 'authorization',
+  '/guides/medicare-other-insurance-primary': 'payer-order',
+  '/guides/trace-a-medical-records-request': 'records',
 };
 const live = () => location.origin === 'https://denialcodepro.com';
 function allowed() {
