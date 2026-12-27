@@ -217,4 +217,11 @@ test('submitted searches show the case once with both record details', () => {
   assert.equal(result.split('/guides/find-the-claim-response#compare-records').length - 1, 1);
   assert(result.includes('Two units on the service line') && result.includes('One unit on the same line'));
 });
+test('a result links the entire card with a distinct accessible name and description', () => {
+  const html = render('payer received fewer units');
+  const card = html.match(/<a [^>]*href="\/guides\/find-the-claim-response#compare-records"[^>]*>[\s\S]*?<\/a>/)?.[0];
+  assert(card && card.includes('Two different unit counts') && card.includes('One unit on the same line'));
+  assert(card.includes('aria-labelledby="result-find-the-claim-response"') && card.includes('id="result-find-the-claim-response"'));
+  assert(card.includes('aria-describedby="summary-find-the-claim-response"') && card.includes('id="summary-find-the-claim-response"'));
+});
 console.log(JSON.stringify({passed:count,failed:0,scope:'Search ranking, scope, escaping and server-rendered controls; not browser interaction tests'}));

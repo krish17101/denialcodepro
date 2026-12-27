@@ -36,10 +36,13 @@ export function SearchResults({ query }: { query: string }) {
         {noticeLinks.map(link => <li key={link.href}><Link className="block py-3 font-semibold text-navy-700 underline" href={link.href}>{link.text}</Link></li>)}
       </ul>
     </> : <>
-      <p className="my-4 text-slate-600">Choose the question that matches the response you received.</p>
-      <ul className="space-y-4">{results.map(g => <li key={g.slug} className="rounded-xl border border-slate-200 bg-white p-5">
-        <Link className="font-bold text-navy-800 underline" href={g.href}>{g.title}</Link>
-        <p className="mt-2 text-slate-600">{g.summary}</p>
+      <p className="my-4 text-slate-600">Choose the guide or example that best matches the response you received.</p>
+      <ul className="space-y-4">{results.map(g => <li key={g.slug}>
+        <Link href={g.href} aria-labelledby={'result-' + g.slug} aria-describedby={'summary-' + g.slug}
+          className="block rounded-xl border border-slate-200 bg-white p-5 hover:border-emerald-700 focus-visible:outline-offset-4">
+          <span id={'result-' + g.slug} className="block font-bold text-navy-800 underline">{g.title}</span>
+          <span id={'summary-' + g.slug} className="mt-2 block text-slate-600">{g.summary}</span>
+        </Link>
       </li>)}</ul>
     </>}
     <p className="mt-6 text-slate-600">Still unsure which record you have? <Link href="/tools/evidence-checklist" className="font-semibold text-navy-700 underline">Build an evidence checklist</Link>.</p>
