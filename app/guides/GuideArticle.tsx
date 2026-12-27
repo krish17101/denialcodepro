@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { brand, origin, pageSeo } from '../../lib/public/page-seo';
 import { StructuredData } from '../components/StructuredData';
-import { getPublicGuide } from '../../lib/public/guides';
+import { getPublicGuide, memberRequest } from '../../lib/public/guides';
 
 const followUps: Record<string, { slug: string; finding: number }[]> = {
   'find-the-claim-response': [
@@ -90,6 +90,9 @@ export function GuideArticle({ slug }: { slug: string }) {
 
       <nav aria-label="On this page" className="mt-6 flex flex-wrap gap-x-4 gap-y-2 text-sm font-semibold text-navy-700">
 
+        {g.slug === memberRequest.slug && (
+          <a href="#check-6" className="inline-flex min-h-11 items-center underline">Member information requests</a>
+        )}
         <a href="#detailed-checks" className="inline-flex min-h-11 items-center underline">Detailed checks</a>
         {g.recordFields?.length ? <a href="#deadline-record" className="inline-flex min-h-11 items-center underline">Deadline record</a> : null}
         <a href="#examples" className="inline-flex min-h-11 items-center underline">Examples</a>
@@ -138,6 +141,21 @@ export function GuideArticle({ slug }: { slug: string }) {
         <section id={`check-${index + 1}`} tabIndex={-1} className="scroll-mt-24 mt-9" key={s.title}>
           <h2 className="text-2xl font-bold text-navy-800">{s.title}</h2>
           {s.paragraphs.map(p => <p className="mt-4 leading-relaxed text-slate-700" key={p}>{p}</p>)}
+          {s.steps && (
+            <ul className="mt-4 space-y-4">
+              {s.steps.map(step => <li key={step.label} className="border-l-4 border-emerald-600 pl-4">
+                <h3 className="font-semibold text-navy-800">{step.label}</h3>
+                <p className="mt-1 leading-relaxed text-slate-700">{step.detail}</p>
+              </li>)}
+            </ul>
+          )}
+          {s.question && (
+            <div className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-emerald-900">
+              <h3 className="font-semibold">A question to ask the plan</h3>
+              <p className="mt-2 leading-relaxed">“{s.question}”</p>
+            </div>
+          )}
+          {s.note && <p className="mt-4 leading-relaxed text-slate-700">{s.note}</p>}
           {s.sourceUrls?.map(url => <p className="mt-3 text-sm" key={url}><a href={url} className="font-semibold text-navy-700 underline">Source: {g.sourceLinks.find(ref => ref.url === url)?.title}</a></p>)}
         </section>
       ))}

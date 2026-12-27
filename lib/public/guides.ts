@@ -5,7 +5,10 @@ export type PublicGuide = {
  slug: string; title: string; summary: string; firstCheck: string;
  updatedOn?: string; sourcesCheckedOn?: string; scopeNote?: string;
  recordFields?: { field: string; check: string }[];
- sections: { title: string; paragraphs: string[]; sourceUrls?: string[] }[];
+ sections: {
+   title: string; paragraphs: string[]; sourceUrls?: string[];
+   steps?: { label: string; detail: string }[]; question?: string; note?: string;
+ }[];
  branches: { finding: string; action: string; keep: string; evidence?: Partial<EvidenceState> }[];
  examples: { title: string; facts: string; reasoning: string; action: string }[];
  sourceLinks: { title: string; url: string; scope: string }[];
@@ -16,8 +19,8 @@ export const publicGuides: PublicGuide[] = [
   "title": "Claim rejected, pending or denied? How to read the response",
   "summary": "Find out whether the message reports a submission problem, a processing status, or a payment decision. Then choose the right investigation.",
   "firstCheck": "Open the actual response, not just the account status. Match its sender and claim reference to the submission you sent. Read whether it identifies a rejection, a pending item, or a decision on a particular claim or line.",
-  "updatedOn": "30 October 2026",
-  "sourcesCheckedOn": "30 October 2026",
+  "updatedOn": "27 December 2026",
+  "sourcesCheckedOn": "27 December 2026",
   "scopeNote": "The steps below are editorial investigation recommendations. The CMS facts are labeled for Original Medicare fee-for-service; other payers need their own instructions. This page does not interpret an adjustment code, establish a deadline or appeal right, or authorize patient billing.",
   "branches": [
     {
@@ -91,9 +94,41 @@ export const publicGuides: PublicGuide[] = [
         "Check that the next response refers to the intended submission and addresses the problem you investigated. Keep the original, any supported change, the chosen process and the outcome together. Acceptance of a corrected submission is a checkpoint, not a promised payment.",
         "To reduce repeat work, give each unresolved case an owner and a follow-up date based on the applicable instructions. Track transmission problems separately from disputed payment decisions. If the same discrepancy recurs, have the responsible billing or system team examine its cause before changing an entire queue."
       ]
+    },
+    {
+      "title": "6. What if the member already answered the plan’s request?",
+      "paragraphs": [
+        "Put the request and the reply receipt side by side in your approved system. Match the reference, the person asked to reply and the item requested. A receipt for one item can leave a second request open."
+      ],
+      "steps": [
+        {
+          "label": "The member sent a reply",
+          "detail": "Check when and how they replied. Ask the plan whether it received that reply, matched it to this request and still needs anything from the member. If a receipt has no reference, ask the plan to trace it before asking the member to repeat the work."
+        },
+        {
+          "label": "The office has a separate request",
+          "detail": "Read what the plan asked the provider to supply. Check the office’s own submission receipt against that item and the response method on the notice. Give any unresolved task an owner and a follow-up date."
+        },
+        {
+          "label": "The status is unclear or a decision arrived",
+          "detail": "Ask which request remains open and which written deadline applies. Read any decision for the affected service separately. Do not assume that an inquiry extends a deadline or that the member owes the balance."
+        }
+      ],
+      "question": "Which request is still open, who needs to answer it, and which reply have you already matched to it?",
+      "note": "For Original Medicare, the Medicare Secondary Claim Development Questionnaire asks about other insurance. CMS directs questions about completing it to the Benefits Coordination & Recovery Center. For the status of a specific claim, use the Medicare Administrative Contractor’s claim channels. Other plans have their own instructions.",
+      "sourceUrls": [
+        "https://www.cms.gov/medicare/coordination-benefits-recovery/beneficiary-services/reporting-other-health-insurance",
+        "https://www.cms.gov/medicare/coordination-benefits-recovery/provider-services"
+      ]
     }
   ],
   "examples": [
+    {
+      "title": "Fictional example • One reply, two requests",
+      "facts": "On Monday a member completed an other-insurance questionnaire and received a confirmation for request A. On Thursday the portal still showed “information needed” on the same claim.",
+      "reasoning": "The biller compared the notice references. Request A was addressed to the member. Request B asked the office for a report. Monday’s confirmation covered only A.",
+      "action": "The plan confirmed A was complete. The office checked its own receipt for B and asked the plan to trace it against that reference. The biller recorded the contact reference and checked the response deadline before setting a reminder."
+    },
     {
       "title": "Fictional example: a rejection and a remittance on one account",
       "facts": "An account contains a Monday remittance for one service date and a Tuesday rejection for a different submission. The dashboard gives the account one overall status.",
@@ -111,17 +146,27 @@ export const publicGuides: PublicGuide[] = [
     {
       "title": "CMS: Electronic Health Care Claims",
       "url": "https://www.cms.gov/medicare/coding-billing/electronic-billing/electronic-healthcare-claims",
-      "scope": "Original Medicare FFS. Locator: “How Electronic Claims Submission Works.” Page modified 25 August 2026; checked 30 October 2026. Supports the distinction between submission checks and later coverage/payment checks, not a universal correction procedure."
+      "scope": "Original Medicare FFS. Locator: “How Electronic Claims Submission Works.” Page modified 25 August 2026; checked 27 December 2026. Supports the distinction between submission checks and later coverage/payment checks, not a universal correction procedure."
     },
     {
       "title": "CMS: Claim Status Request and Response",
       "url": "https://www.cms.gov/medicare/coding-billing/electronic-billing/claim-status-request-response",
-      "scope": "Medicare Administrative Contractor status inquiries. Locator: opening list of provider options. Page modified 10 September 2024; checked 30 October 2026. Does not set a follow-up interval or establish receipt of a particular claim."
+      "scope": "Medicare Administrative Contractor status inquiries. Locator: opening list of provider options. Page modified 10 September 2024; checked 27 December 2026. Does not set a follow-up interval or establish receipt of a particular claim."
     },
     {
       "title": "CMS: Health Care Payment and Remittance Advice",
       "url": "https://www.cms.gov/medicare/coding-billing/electronic-billing/health-care-payment-remittance-advice",
-      "scope": "Medicare remittance information. Locator: “Electronic Remit Advice (ERA) and Standard Paper Remit (SPR),” opening paragraphs. Page modified 10 September 2024; checked 30 October 2026. Supports item-level investigation; does not determine this reader’s payment or patient liability."
+      "scope": "Medicare remittance information. Locator: “Electronic Remit Advice (ERA) and Standard Paper Remit (SPR),” opening paragraphs. Page modified 10 September 2024; checked 27 December 2026. Supports item-level investigation; does not determine this reader’s payment or patient liability."
+    },
+    {
+      "title": "CMS guidance on reporting other health insurance",
+      "url": "https://www.cms.gov/medicare/coordination-benefits-recovery/beneficiary-services/reporting-other-health-insurance",
+      "scope": "The Medicare Secondary Claim Development Questionnaire section explains its purpose and where to get help completing it. This example concerns Medicare coordination of benefits."
+    },
+    {
+      "title": "CMS provider guidance on coordination of benefits",
+      "url": "https://www.cms.gov/medicare/coordination-benefits-recovery/provider-services",
+      "scope": "The provider services page distinguishes the Benefits Coordination & Recovery Center’s work from Medicare claims processing. A questionnaire receipt alone cannot confirm an individual claim’s status."
     }
   ]
 },
@@ -925,6 +970,14 @@ export const publicGuides: PublicGuide[] = [
 }
 ];
 export const getPublicGuide = (slug:string) => publicGuides.find(g=>g.slug===slug);
+
+// Keep the guide directory, suggestions and search results on the same section.
+export const memberRequest = {
+  slug: 'find-the-claim-response',
+  href: '/guides/find-the-claim-response#check-6',
+  title: 'The plan asked the member for information. What if they already replied?',
+  summary: 'Match the receipt to the request, check who still needs to respond and see what to ask the plan.',
+};
 
 // Only the finding and its evidence are needed by the interactive checklist.
 export const checklistGuides = publicGuides.map(({ slug, title, branches }) => ({

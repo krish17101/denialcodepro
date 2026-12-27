@@ -11,6 +11,7 @@ function load(file) {
  const mod = {exports:{}}; cache.set(file,mod);
  const source = ts.transpileModule(fs.readFileSync(file,'utf8'), {compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2020}}).outputText;
  const resolve = name => {
+  if(name === 'next/navigation') return {notFound:()=>assert.fail('Expected a published guide')};
   if(name === 'next/link') return {__esModule:true,default:({children,...props})=>React.createElement('a',props,children)};
   if(name.startsWith('.')) {const base=path.resolve(path.dirname(file),name);return load(['.ts','.tsx'].map(e=>base+e).find(p=>fs.existsSync(p)));}
   return require(name);
@@ -79,5 +80,69 @@ for (const query of ['medical records retention', 'how long should we keep medic
 test('multiple codes open their respective official lists', () => {
   const html = render('CO-19 with N123');
   assert(html.includes('claim-adjustment-reason-codes') && html.includes('remittance-advice-remark-codes'));
+});
+const {memberRequest, getPublicGuide} = load('lib/public/guides.ts');
+const target = 'href="' + memberRequest.href + '"';
+const typeahead = initialQuery => renderToStaticMarkup(React.createElement(SearchBox, {initialQuery}));
+for (const query of [
+  "member already responded",
+  "waiting for information from patient",
+  "payer needs information from member",
+  "patient information requested",
+  "claim denied when patient did not respond",
+  "member questionnaire",
+  "patient already responded",
+  "patient didn’t respond",
+  "  MEMBER    ALREADY   REPLIED  ",
+  "response from the subscriber",
+  "the plan asked the member for more information",
+  "patient has not replied",
+]) test('member request in suggestions and results: ' + query, () => {
+  assert.equal(searchGuides(query)[0]?.slug, memberRequest.slug);
+  assert(typeahead(query).includes(target));
+  const html = render(query);
+  assert(!html.includes('No matching guide found'));
+  assert(html.includes(target) && html.includes(memberRequest.title));
+});
+for (const query of ['member ID', 'patient refund', 'member', 'patient', 'subscriber number']) {
+  test('a role alone cannot trigger member guidance: ' + query, () => {
+    assert.equal(searchGuides(query).length, 0);
+    assert(!typeahead(query).includes(target));
+  });
+}
+for (const query of ['PR-227', 'pr227 denial code', 'pr 227 denial code', 'pr-227 denial code']) {
+  test('code still offers manual notice choices: ' + query, () => {
+    assert.equal(searchGuides(query).length, 0);
+    assert(!typeahead(query).includes(target));
+    const html = render(query);
+    assert(html.includes('https://x12.org/codes/claim-adjustment-reason-codes'));
+    assert(html.includes('<strong>227</strong>'));
+    assert(html.includes('What does your notice say?'));
+    assert(html.indexOf('What does your notice say?') < html.indexOf(target));
+    assert(html.includes('not an interpretation of that code'));
+  });
+}
+test('records access remains outside the member request workflow', () => {
+  const query = 'how do I obtain my medical records after the member already replied';
+  assert.equal(searchGuides(query).length, 0);
+  assert(render(query).includes('obtaining personal copies'));
+});
+test('directory and member search point to a rendered, sourced section', () => {
+  const directory = load('app/guides/page.tsx').default;
+  const {GuideArticle} = load('app/guides/GuideArticle.tsx');
+  assert(renderToStaticMarkup(React.createElement(directory)).includes(target));
+  const guide = getPublicGuide(memberRequest.slug);
+  const section = guide.sections[5];
+  assert.equal(memberRequest.href, '/guides/' + guide.slug + '#check-6');
+  assert(section.title.includes('member'));
+  const html = renderToStaticMarkup(React.createElement(GuideArticle, {slug:guide.slug}));
+  assert(html.includes('id="check-6"') && html.includes(section.title));
+  assert.equal(section.steps.length, 3);
+  assert(html.includes(section.question));
+  assert(section.sourceUrls.length >= 2);
+  for (const url of section.sourceUrls) {
+    assert(guide.sourceLinks.some(ref => ref.url === url));
+    assert(html.includes('href="' + url + '"'));
+  }
 });
 console.log(JSON.stringify({passed:count,failed:0,scope:'Search ranking, scope, escaping and server-rendered controls; not browser interaction tests'}));

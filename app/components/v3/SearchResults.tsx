@@ -1,8 +1,9 @@
 import Link from 'next/link';
-import { publicGuides } from '../../../lib/public/guides';
-import { codeReferences, isRecordsAccessQuestion, searchGuides } from '../../../lib/public/search';
+import { memberRequest } from '../../../lib/public/guides';
+import { codeReferences, isRecordsAccessQuestion, searchGuideLinks } from '../../../lib/public/search';
 
 const noticeLinks = [
+  { text: 'The plan needs information from the member, or the member already replied.', href: memberRequest.href },
   { text: 'I have an acknowledgment and am still waiting for a decision.', href: '/guides/find-the-claim-response#finding-3' },
   { text: 'The payer used different information than we submitted.', href: '/guides/choose-a-correction-or-review#finding-3' },
   { text: 'The notice gives a time limit and I need its starting date.', href: '/guides/build-a-deadline-evidence-record#finding-2' },
@@ -16,7 +17,7 @@ const noticeLinks = [
 
 export function SearchResults({ query }: { query: string }) {
   const refs = codeReferences(query);
-  const results = query ? searchGuides(query) : publicGuides;
+  const results = searchGuideLinks(query);
   const needsDirection = Boolean(query) && results.length === 0;
   let heading = 'Browse the available guides';
   if (refs.length) heading = 'Look up ' + query.trim() + ' on the remittance';
@@ -37,7 +38,7 @@ export function SearchResults({ query }: { query: string }) {
     </> : <>
       <p className="my-4 text-slate-600">Choose the question that matches the response you received.</p>
       <ul className="space-y-4">{results.map(g => <li key={g.slug} className="rounded-xl border border-slate-200 bg-white p-5">
-        <Link className="font-bold text-navy-800 underline" href={'/guides/' + g.slug}>{g.title}</Link>
+        <Link className="font-bold text-navy-800 underline" href={g.href}>{g.title}</Link>
         <p className="mt-2 text-slate-600">{g.summary}</p>
       </li>)}</ul>
     </>}

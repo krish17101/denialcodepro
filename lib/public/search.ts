@@ -1,4 +1,4 @@
-import { publicGuides } from './guides';
+import { memberRequest, publicGuides } from './guides';
 
 export const suggestedTopics = ['Claim rejection', 'Corrected claim', 'Appeal deadline', 'Workers’ comp', 'Coverage ended'];
 const keywords: Record<string, string> = {
@@ -15,6 +15,18 @@ const keywords: Record<string, string> = {
 const stopWords = new Set(['a', 'an', 'the', 'my', 'is', 'was', 'has', 'have', 'to', 'for', 'of', 'and', 'or', 'how', 'do', 'i', 'with', 'what', 'claim', 'claims']);
 // Missing-claim wording refers to tracing the original submission.
 const missingClaim = /\b(?:(?:never received|did not receive|didn['’]?t receive|cannot find|can['’]?t find) (?:the |our |my |this |a )?claim|(?:claim|submission) (?:was |is )?(?:not (?:received|on file|found)|never received))\b/;
+// Match what a notice asks for, never a bare role, identifier or adjustment code.
+const memberPhrases = [
+  /\b(?:member|patient|subscriber) (?:has |had )?(?:already )?(?:responded|replied|answered|returned the questionnaire)\b/,
+  /\b(?:member|patient|subscriber) (?:did not|didn['’]?t|has not|hasn['’]?t) (?:respond|responded|reply|replied|answer)\b/,
+  /\b(?:member|patient|subscriber) (?:questionnaire|(?:information|info) (?:requested|required|needed))\b/,
+  /\b(?:information|info|response|reply) from (?:the )?(?:member|patient|subscriber)\b/,
+  /\b(?:asks?|asked|asking) (?:the )?(?:member|patient|subscriber) (?:for (?:more |additional )?(?:information|info)|to respond)\b/,
+];
+function matchesMemberRequest(query: string) {
+  const q = normalizeQuery(query).toLowerCase().replace(/\s+/g, ' ');
+  return memberPhrases.some(pattern => pattern.test(q));
+}
 const generalDenialTerms = new Set(['denial', 'denied']);
 export function normalizeQuery(query: string) { return query.trim().slice(0, 180); }
 // Recognize the identifier format; only X12 confirms a particular entry exists.
@@ -66,11 +78,23 @@ export function searchGuides(query: string) {
   // "Denied" can describe almost any issue. Use the specific words when supplied.
   const specificTerms = terms.filter(term => !generalDenialTerms.has(term));
   const topicTerms = specificTerms.length ? specificTerms : terms;
+  const memberMatch = matchesMemberRequest(q);
   return publicGuides.map(guide => {
     const tags = new Set((keywords[guide.slug] || '').split(' '));
-    const phraseMatch = topicPhrases[guide.slug]?.test(q) ?? false;
+    const phraseMatch = topicPhrases[guide.slug]?.test(q) ||
+      (guide.slug === memberRequest.slug && memberMatch);
     const score = topicTerms.reduce((sum, term) => sum + (tags.has(term) ? 4 : 0), phraseMatch ? 12 : 0);
     const exactTitle = guide.title.toLowerCase().includes(q) && topicTerms.length >= 2;
     return { guide, score: score + (exactTitle ? 6 : 0) };
   }).filter(r => r.score > 0).sort((a, b) => b.score - a.score).map(r => r.guide);
+}
+
+// Use the same destination in the type-ahead list and submitted search.
+export function searchGuideLinks(query: string) {
+  const guides = query ? searchGuides(query) : publicGuides;
+  const memberMatch = matchesMemberRequest(query);
+  return guides.map(({ slug, title, summary }) =>
+    slug === memberRequest.slug && memberMatch
+      ? memberRequest
+      : { slug, title, summary, href: '/guides/' + slug });
 }

@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useId, useState } from 'react';
 import { Search } from 'lucide-react';
-import { isCodeQuery, searchGuides, suggestedTopics } from '../../../lib/public/search';
+import { isCodeQuery, searchGuideLinks, suggestedTopics } from '../../../lib/public/search';
 
 /** Suggestions are matched only against the published original guides. */
 export function SearchBox({ initialQuery = '' }: { initialQuery?: string }) {
@@ -10,7 +10,7 @@ export function SearchBox({ initialQuery = '' }: { initialQuery?: string }) {
   const id = useId();
   const privacyId = `${id}-search-privacy`;
   const q = value.trim();
-  const suggestions = q.length >= 2 ? searchGuides(q).slice(0, 3) : [];
+  const suggestions = q.length >= 2 ? searchGuideLinks(q).slice(0, 3) : [];
   return <div className="rounded-2xl border border-slate-200 bg-white p-5 text-slate-900 shadow-sm sm:p-6">
     <form action="/search" method="get" onSubmit={event => {
       event.preventDefault();
@@ -31,6 +31,6 @@ export function SearchBox({ initialQuery = '' }: { initialQuery?: string }) {
     <noscript><p className="mt-3">Choose a suggested topic or <a className="underline" href="/guides">browse the guides</a>. Typed search requires JavaScript.</p></noscript>
     {!q && <div className="mt-4 flex flex-wrap items-center gap-2"><span className="text-sm text-slate-600">Try:</span>{suggestedTopics.map(topic => <Link key={topic} href={`/search?q=${encodeURIComponent(topic)}`} className="rounded-full bg-slate-100 px-3 py-2 text-sm font-medium text-navy-800 hover:bg-slate-200">{topic}</Link>)}</div>}
     <p role="status" className="mt-4 text-sm text-slate-600">{q.length < 2 ? 'Search the guides available on this website.' : isCodeQuery(q) ? 'Select Search to open the official code lookup and choose what to investigate.' : suggestions.length ? `${suggestions.length} suggested ${suggestions.length === 1 ? 'guide' : 'guides'}` : 'No matching guide yet. Try correction, rejection, or deadline.'}</p>
-    {suggestions.length > 0 && <ul aria-label="Suggested guides" className="mt-2 divide-y divide-slate-200">{suggestions.map(g => <li key={g.slug}><Link href={`/guides/${g.slug}`} className="block rounded-lg py-3 text-sm font-semibold text-navy-800 underline underline-offset-4 hover:text-emerald-800">{g.title}</Link></li>)}</ul>}
+    {suggestions.length > 0 && <ul aria-label="Suggested guides" className="mt-2 divide-y divide-slate-200">{suggestions.map(g => <li key={g.slug}><Link href={g.href} className="block rounded-lg py-3 text-sm font-semibold text-navy-800 underline underline-offset-4 hover:text-emerald-800">{g.title}</Link></li>)}</ul>}
   </div>;
 }
