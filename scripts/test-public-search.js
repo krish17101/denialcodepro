@@ -207,4 +207,14 @@ test('code and records access guards run before case matching', () => {
     assert.equal(searchGuideLinks(q).length, 0);
   }
 });
+test('submitted searches show the case once with both record details', () => {
+  const query = 'payer received fewer units';
+  const input = renderToStaticMarkup(React.createElement(SearchBox, {initialQuery: query, submitted: true}));
+  assert(!input.includes('Suggested guides'));
+  assert(!input.includes('No matching guide yet'));
+  assert(typeahead(query).includes('Suggested guides'));
+  const result = input + render(query);
+  assert.equal(result.split('/guides/find-the-claim-response#compare-records').length - 1, 1);
+  assert(result.includes('Two units on the service line') && result.includes('One unit on the same line'));
+});
 console.log(JSON.stringify({passed:count,failed:0,scope:'Search ranking, scope, escaping and server-rendered controls; not browser interaction tests'}));

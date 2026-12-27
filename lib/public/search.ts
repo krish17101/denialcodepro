@@ -117,7 +117,7 @@ export function searchGuideLinks(query: string) {
   return guides.map(({ slug, title, summary }) => {
     if (slug === memberRequest.slug && memberMatch) return memberRequest;
     if (comparison?.slug === slug) {
-      return { slug, title: 'Fictional case · ' + comparison.title, summary: comparison.hint, href: '/guides/' + slug + '#compare-records' };
+      return { slug, title: 'Fictional case · ' + comparison.title, summary: comparison.records.map(([, detail]) => detail).join(' · '), href: '/guides/' + slug + '#compare-records' };
     }
     return { slug, title, summary, href: '/guides/' + slug };
   });
