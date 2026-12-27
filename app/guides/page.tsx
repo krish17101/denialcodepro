@@ -1,5 +1,6 @@
 import { pageSeo } from '../../lib/public/page-seo';
 import Link from 'next/link';
+import { guideCases } from '../../lib/public/guide-cases';
 import { memberRequest, publicGuides } from '../../lib/public/guides';
 export const metadata = pageSeo("/guides", "Medical billing guides for denied, missing and duplicate claims", "Find the first record to check for a missing claim, inactive coverage, a duplicate denial, payer order, a medical records request or an appeal deadline.");
 
@@ -16,14 +17,25 @@ export default function GuidesPage() {
         <Link className="inline-flex min-h-11 items-center py-2 underline" href={memberRequest.href}>{memberRequest.title}</Link>
         <Link className="inline-flex min-h-11 items-center py-2 underline" href="/search">Look up an adjustment or remark code</Link>
       </nav>
-      <div className="mt-8 grid gap-5">
-        {publicGuides.map(g => (
-          <Link key={g.slug} href={`/guides/${g.slug}`} className="rounded-xl border border-slate-200 bg-white p-6 hover:border-emerald-500">
-            <h2 className="text-xl font-bold text-navy-800">{g.title}</h2>
-            <p className="mt-2 text-slate-600">{g.summary}</p>
-          </Link>
-        ))}
-      </div>
+      <ul className="guide-index">
+        {publicGuides.map(g => {
+          const item = guideCases.find(c => c.slug === g.slug);
+          const href = '/guides/' + g.slug;
+          return (
+            <li key={g.slug}>
+              <div>
+                <h2><Link href={href}>{g.title}</Link></h2>
+                <p>{g.summary}</p>
+              </div>
+              {item && (
+                <Link href={href + '#compare-records'} className="guide-sample">
+                  <span>Fictional case</span>{item.title}
+                </Link>
+              )}
+            </li>
+          );
+        })}
+      </ul>
       <Link className="mt-8 inline-block font-semibold text-navy-700 underline" href="/tools/evidence-checklist">Build a checklist from what you know</Link>
     </main>
   );

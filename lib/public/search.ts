@@ -1,4 +1,5 @@
 import { memberRequest, publicGuides } from './guides';
+import { guideCases } from './guide-cases';
 
 export const suggestedTopics = ['Claim rejection', 'Corrected claim', 'Appeal deadline', 'Workers’ comp', 'Coverage ended'];
 const keywords: Record<string, string> = {
@@ -63,6 +64,24 @@ const topicPhrases: Record<string, RegExp> = {
   'build-a-deadline-evidence-record': /\b(?:time limit|proof of filing)\b/,
 };
 
+// Only narrow, situation-specific searches jump straight to the comparison.
+const comparisonPhrases: Record<string, RegExp> = {
+  'trace-a-duplicate-claim': /\bduplicate (?:claim )?(?:denial )?(?:but )?(?:no payment|zero paid|unpaid)\b/,
+  'build-a-deadline-evidence-record': /\b(?:clearinghouse (?:date|receipt) (?:vs|or) payer|which date counts for timely filing)\b/,
+  'compare-a-prior-authorization-with-the-claim': /\bauthorization matches (?:but )?(?:claim )?(?:still )?denied\b/,
+  'find-the-claim-response': /\b(?:unit counts? (?:differ|mismatch)|(?:payer )?received (?:fewer|different) units|billed vs allowed units)\b/,
+  'choose-a-correction-or-review': /\b(?:wrong|incorrect) (?:service location|place of service)\b/,
+  'check-coverage-on-the-service-date': /\b(?:last covered day|first uncovered day|coverage termination date)\b/,
+  'medicare-other-insurance-primary': /\b(?:medicare (?:claim )?(?:still )?denied after (?:cob|insurance) (?:update|correction)|cob updated (?:but )?medicare (?:still )?denied)\b/,
+  'trace-a-medical-records-request': /\b(?:adr missing (?:a )?page|signed order missing from (?:the )?packet)\b/,
+  'workers-comp-medical-claim': /\bworkers comp (?:case|claim) (?:still )?pending\b/,
+};
+function matchingCase(query: string) {
+  const fold = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const q = fold(normalizeQuery(query));
+  return guideCases.find(item => fold(item.title) === q || comparisonPhrases[item.slug]?.test(q));
+}
+
 // A request to retain, obtain or release records has a different audience and workflow.
 export function isRecordsAccessQuestion(query: string) {
   const q = normalizeQuery(query).toLowerCase();
@@ -79,13 +98,14 @@ export function searchGuides(query: string) {
   const specificTerms = terms.filter(term => !generalDenialTerms.has(term));
   const topicTerms = specificTerms.length ? specificTerms : terms;
   const memberMatch = matchesMemberRequest(q);
+  const comparison = matchingCase(q);
   return publicGuides.map(guide => {
     const tags = new Set((keywords[guide.slug] || '').split(' '));
     const phraseMatch = topicPhrases[guide.slug]?.test(q) ||
       (guide.slug === memberRequest.slug && memberMatch);
     const score = topicTerms.reduce((sum, term) => sum + (tags.has(term) ? 4 : 0), phraseMatch ? 12 : 0);
     const exactTitle = guide.title.toLowerCase().includes(q) && topicTerms.length >= 2;
-    return { guide, score: score + (exactTitle ? 6 : 0) };
+    return { guide, score: score + (exactTitle ? 6 : 0) + (comparison?.slug === guide.slug ? 16 : 0) };
   }).filter(r => r.score > 0).sort((a, b) => b.score - a.score).map(r => r.guide);
 }
 
@@ -93,8 +113,12 @@ export function searchGuides(query: string) {
 export function searchGuideLinks(query: string) {
   const guides = query ? searchGuides(query) : publicGuides;
   const memberMatch = matchesMemberRequest(query);
-  return guides.map(({ slug, title, summary }) =>
-    slug === memberRequest.slug && memberMatch
-      ? memberRequest
-      : { slug, title, summary, href: '/guides/' + slug });
+  const comparison = matchingCase(query);
+  return guides.map(({ slug, title, summary }) => {
+    if (slug === memberRequest.slug && memberMatch) return memberRequest;
+    if (comparison?.slug === slug) {
+      return { slug, title: 'Fictional case · ' + comparison.title, summary: comparison.hint, href: '/guides/' + slug + '#compare-records' };
+    }
+    return { slug, title, summary, href: '/guides/' + slug };
+  });
 }

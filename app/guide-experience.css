@@ -1,0 +1,271 @@
+/* DenialCodePro's search, guide directory and illustrated record comparisons. */
+.claim-home, .claim-article, .guide-index {
+  --ink: #142a4b;
+  --muted: #475e74;
+  --teal: #00695d;
+  --line: #d9e2ea;
+  color: var(--ink);
+}
+.claim-width { width: min(72rem, 100% - 3rem); margin-inline: auto; }
+.claim-home { background: #f6f9fb; }
+.claim-intro {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  color: white;
+  background: radial-gradient(ellipse at 94% 2%, #10565c, transparent 60%),
+    linear-gradient(115deg, #112449, #142f53 54%, #0b3a50);
+}
+.claim-intro::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(#86e3d244 1px, transparent 1.2px);
+  background-size: 19px 19px;
+  mask-image: linear-gradient(to right, transparent 40%, black);
+}
+.claim-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(2.25rem, 6.5vw, 6rem);
+  padding-block: clamp(3rem, 4.5vw, 4rem);
+}
+.claim-eyebrow, .case-controls > span, .case-kicker, .guide-sample span {
+  font-size: .73rem;
+  line-height: 1.5;
+  text-transform: uppercase;
+  letter-spacing: .115em;
+  font-weight: 700;
+}
+.claim-eyebrow { display: flex; align-items: center; gap: .75rem; color: #91efda; }
+.claim-eyebrow::before { content: ""; width: 1.7rem; height: 2px; background: currentColor; }
+.claim-intro h1 {
+  max-width: 18ch;
+  font-size: clamp(2.65rem, 4.4vw, 3.9rem);
+  font-weight: 750;
+  letter-spacing: -.045em;
+  line-height: 1.08;
+  margin: 1rem 0;
+  text-wrap: balance;
+}
+.claim-intro h1 span { color: #85ecd3; }
+.claim-lead { max-width: 33rem; font-size: 1.08rem; line-height: 1.6; color: #d6e4f1; }
+.claim-search { margin-top: 1.5rem; }
+.claim-search-field {
+  display: flex;
+  align-items: stretch;
+  padding: .35rem;
+  border-radius: .85rem;
+  background: white;
+  box-shadow: 0 7px 20px #06182724;
+}
+.claim-search-field input {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  border: 0;
+  padding: .65rem .8rem;
+  font-size: 1rem;
+  color: var(--ink);
+}
+.claim-search-field input::placeholder { color: #53687a; }
+.claim-search-field button, .evidence-invite a, .guide-start a:first-child, .copy-question button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  border-radius: .58rem;
+  min-height: 44px;
+  padding: .7rem 1.15rem;
+  background: #007566;
+  color: white;
+  font-size: .94rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+.claim-search-field button { min-height: 48px; }
+.claim-search-field button:hover, .evidence-invite a:hover, .guide-start a:first-child:hover, .copy-question button:hover { background: #005e53; }
+.claim-privacy { color: #c5d5e6; margin-top: .62rem; font-size: .81rem; line-height: 1.5; }
+.claim-tries { margin-top: .65rem; display: flex; align-items: center; gap: .12rem .95rem; flex-wrap: wrap; font-size: .86rem; }
+.claim-tries span { color: #b4ccdc; }
+.claim-tries a { padding-block: .5rem; color: white; font-weight: 550; text-decoration: underline; text-decoration-color: #809db9; text-underline-offset: 4px; }
+.claim-tries a:hover { color: #95f5e3; }
+.claim-status:not(:empty) { margin-top: 1rem; color: #eefffb; font-size: .9rem; }
+.claim-search ul { background: white; border-radius: .7rem; padding-inline: 1rem; }
+.claim-search ul a { color: var(--ink); }
+.claim-hero :focus-visible { outline: 3px solid #73e2cc; outline-offset: 3px; }
+.claim-search-field input:focus-visible, .case-sheet :focus-visible, .claim-search ul :focus-visible { outline-color: #006d62; outline-offset: 1px; }
+.claim-search-field button:focus-visible { outline-color: #112449; outline-offset: 1px; }
+
+/* The case stays readable before JavaScript loads. */
+.case-deck { width: 100%; max-width: 27rem; justify-self: end; position: relative; }
+.case-deck::before {
+  content: "";
+  position: absolute;
+  inset: .5rem -.35rem -.45rem .4rem;
+  background: #8de6d5;
+  border-radius: 1.15rem;
+  transform: rotate(3deg);
+  opacity: .52;
+}
+.case-sheet {
+  position: relative;
+  background: white;
+  color: var(--ink);
+  border-radius: 1.1rem;
+  padding: 1rem clamp(1.25rem, 2.2vw, 1.85rem) .8rem;
+  box-shadow: 0 18px 48px #03172c55;
+}
+.case-controls, .case-pages, .case-controls > span, .claim-heading, .claim-heading a, .case-answer {
+  display: flex;
+  align-items: center;
+}
+.case-controls, .claim-heading, .case-answer { justify-content: space-between; }
+.case-controls { border-bottom: 1px solid var(--line); padding-bottom: .55rem; gap: .3rem; }
+.case-controls > span { gap: .55rem; color: var(--teal); }
+.case-pages { flex-shrink: 0; margin-right: -.55rem; font-size: .82rem; font-variant-numeric: tabular-nums; color: #465c75; font-weight: 600; }
+.case-pages button { width: 44px; height: 44px; display: grid; place-items: center; border-radius: .5rem; color: var(--ink); }
+.case-pages button:hover { background: #eaf3f5; }
+.case-sheet h2 { margin-top: 1.2rem; min-height: 2.5em; font-size: clamp(1.35rem, 2vw, 1.6rem); line-height: 1.25; font-weight: 700; letter-spacing: -.035em; text-wrap: balance; }
+.case-trail { margin-block: 1rem 1.3rem; }
+.case-trail div { padding-left: 1.6rem; position: relative; }
+.case-trail div + div { margin-top: 1.05rem; }
+.case-trail div:first-child::after { content: ""; position: absolute; top: .85rem; left: .34rem; height: calc(100% + .85rem); border-left: 2px dotted #bed0d9; }
+.case-trail div::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  width: .77rem;
+  height: .77rem;
+  top: .28rem;
+  left: 0;
+  border: 3px solid #4282bb;
+  background: white;
+  border-radius: 50%;
+}
+.case-trail div + div::before { border-color: #038673; }
+.case-trail dt, .guide-pair dt { font-size: .82rem; font-weight: 500; line-height: 1.55; color: var(--muted); }
+.case-trail dd, .guide-pair dd { margin-top: .12rem; font-size: 1rem; line-height: 1.45; font-weight: 650; }
+.case-answer { min-height: 3.35rem; color: var(--teal); border-top: 1px solid var(--line); padding-top: .4rem; font-weight: 700; font-size: .94rem; }
+.case-answer:hover, .claim-heading a:hover, .guide-index a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* All nine topics stay available without filtering, login or scripting. */
+.claim-topics { padding-block: 2.85rem 3.5rem; }
+.claim-heading { gap: 1rem; margin-bottom: 1.5rem; }
+.claim-heading h2, .guide-case h2 { font-size: clamp(1.55rem, 2.4vw, 1.95rem); line-height: 1.25; letter-spacing: -.035em; font-weight: 700; }
+.claim-heading a { gap: .45rem; min-height: 44px; font-weight: 650; font-size: .92rem; color: var(--teal); flex-shrink: 0; }
+.claim-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 1rem; }
+.claim-topic {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: .85rem;
+  padding: 1.35rem 1.2rem;
+  height: 100%;
+  border-radius: .9rem;
+  background: white;
+  border: 1px solid var(--line);
+  box-shadow: 0 2px 3px #21395206;
+}
+.claim-topic:hover, .claim-topic:focus-visible { border-color: #218c82; box-shadow: 0 5px 16px #1636500e; }
+.claim-icon { display: grid; place-items: center; width: 2.55rem; height: 2.55rem; background: #dff5f0; color: #026d61; border-radius: .7rem; }
+.claim-grid li:nth-child(3n+2) .claim-icon { background: #e9effd; color: #355a9c; }
+.claim-grid li:nth-child(3n+3) .claim-icon { background: #eeecfa; color: #634da3; }
+.claim-topic h3 { font-size: 1.06rem; line-height: 1.35; font-weight: 700; letter-spacing: -.02em; }
+.claim-topic p, .guide-index p { font-size: .91rem; line-height: 1.55; margin-top: .43rem; color: var(--muted); }
+.claim-jump { color: #667d92; margin-top: .2rem; }
+.evidence-invite { background: #e1f4ee; display: flex; align-items: center; gap: 1.25rem; margin-top: 2rem; padding: 1.7rem; border-radius: 1rem; }
+.evidence-invite svg { flex-shrink: 0; color: var(--teal); }
+.evidence-invite a { flex-shrink: 0; margin-left: auto; }
+.evidence-invite a svg { color: inherit; }
+.evidence-invite h2 { font-weight: 700; font-size: 1.25rem; letter-spacing: -.025em; }
+.evidence-invite p { margin-top: .25rem; font-size: .95rem; color: #355650; }
+.claim-footnote { margin-top: 1.4rem; color: var(--muted); font-size: .89rem; line-height: 1.65; max-width: 86ch; }
+.claim-footnote a, .guide-start a, .case-actions a { font-weight: 650; text-decoration: underline; text-underline-offset: 3px; color: var(--teal); }
+
+/* Directory and individual guides */
+.guide-index { margin-top: 1rem; }
+.guide-index li { display: grid; grid-template-columns: 1.9fr 1fr; gap: 2rem; align-items: center; border-bottom: 1px solid var(--line); padding-block: 1.4rem; }
+.guide-index li:first-child { border-top: 1px solid var(--line); }
+.guide-index h2 { font-size: 1.16rem; font-weight: 700; letter-spacing: -.015em; line-height: 1.4; }
+.guide-sample { display: block; padding: 1rem; border-radius: .65rem; background: #e5f3ef; color: #0c544a; font-weight: 600; font-size: .92rem; }
+.guide-sample span { display: block; font-size: .69rem; color: #14695c; margin-bottom: .28rem; }
+.claim-article { overflow-wrap: anywhere; }
+.claim-article h1 { letter-spacing: -.035em; text-wrap: balance; }
+.claim-article a { text-underline-offset: .2em; }
+.guide-start, .case-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem 1.15rem; }
+.guide-start { margin-top: 1.4rem; }
+.guide-start a, .case-actions a { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; font-size: .92rem; }
+.finding-heading { display: flex; align-items: baseline; gap: .7rem; font-size: 1.08rem; line-height: 1.5; font-weight: 700; }
+.finding-heading span { flex-shrink: 0; font-size: .86rem; font-weight: 700; line-height: 1.8rem; min-width: 1.8rem; border-radius: .45rem; text-align: center; color: #125c52; background: #dff4ee; }
+.finding-evidence { margin-top: 1rem; padding: .8rem 1rem; border-left: 3px solid #6694b9; background: #f1f6fa; font-size: .92rem; line-height: 1.6; color: #344e65; }
+.finding-evidence h4 { font-weight: 700; margin-bottom: .15rem; }
+.guide-case { scroll-margin-top: 6rem; margin-top: 2.25rem; padding: clamp(1.1rem, 3vw, 2rem); border-radius: 1rem; border: 1px solid #bfded9; border-top: 4px solid #08796b; background: white; }
+.case-kicker { color: var(--teal); margin-bottom: .55rem; }
+.guide-pair { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin-block: 1.25rem; }
+.guide-pair div { padding: 1rem 1.2rem; background: #eef4fc; border-radius: .65rem; }
+.guide-pair div + div { background: #e4f6f0; }
+.guide-pair dd { font-size: 1.06rem; }
+.guide-reading { line-height: 1.72; color: #334c64; }
+.guide-question { margin-top: 1.35rem; border-top: 1px solid var(--line); padding-block: 1.2rem; }
+.guide-question h3 { font-size: .9rem; font-weight: 700; color: var(--teal); }
+.guide-question p { font-size: 1.15rem; font-weight: 550; line-height: 1.55; margin-block: .45rem .9rem; }
+.copy-question { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+.copy-question button { padding: .5rem .95rem; font-size: .88rem; }
+.copy-question span { font-size: .88rem; color: var(--muted); }
+.case-actions { border-top: 1px solid var(--line); padding-top: .5rem; justify-content: space-between; }
+@media (max-width: 64rem) {
+  .claim-grid { grid-template-columns: 1fr 1fr; }
+  .claim-hero { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+  .claim-lead { font-size: 1rem; }
+}
+@media (max-width: 51rem) {
+  .claim-width { width: min(100% - 2.5rem, 40rem); }
+  .claim-hero { grid-template-columns: minmax(0,1fr); gap: 1.45rem; padding-block: 2.4rem; }
+  .claim-intro h1 { font-size: clamp(2.2rem, 7.5vw, 3.1rem); }
+  .case-deck { justify-self: start; max-width: none; }
+  .case-deck::before { transform: rotate(1deg); inset: .4rem -.13rem -.22rem .2rem; }
+  .case-sheet { padding: .5rem 1.2rem .25rem; }
+  .case-sheet h2 { min-height: initial; margin-top: .85rem; }
+  .case-controls { padding-bottom: .25rem; }
+  .case-trail { margin-block: .8rem; }
+  .case-trail div + div { margin-top: .65rem; }
+  .claim-topics { padding-block: 2.1rem; }
+  .claim-topic { grid-template-columns: auto 1fr; gap: .65rem; padding: 1rem; }
+  .claim-jump { display: none; }
+  .evidence-invite { display: grid; grid-template-columns: auto 1fr; align-items: start; padding: 1.25rem; gap: 1rem; }
+  .evidence-invite a { grid-column: 2; margin-left: 0; justify-self: start; }
+  .guide-index li { gap: .9rem; grid-template-columns: 1fr; }
+}
+@media (max-width: 38rem) {
+  .claim-width { width: calc(100% - 2.25rem); }
+  .claim-search-field button { padding-inline: .85rem; }
+  .claim-search-field button svg { display: none; }
+  .claim-search-field input { padding-inline: .55rem; }
+  .claim-tries { font-size: .82rem; column-gap: .8rem; }
+  .claim-heading { gap: .5rem; flex-wrap: wrap; margin-bottom: .9rem; }
+  .claim-heading h2 { font-size: 1.38rem; }
+  .claim-grid, .guide-pair { grid-template-columns: 1fr; gap: .75rem; }
+  .claim-topic { grid-template-columns: auto 1fr auto; gap: .85rem; }
+  .claim-jump { display: block; }
+  .guide-start { gap: .3rem .8rem; }
+  .case-actions { flex-direction: column; align-items: start; }
+  .case-trail dd { font-size: .95rem; }
+}
+@media (max-width: 23rem) {
+  .case-controls > span svg, .claim-jump, .evidence-invite > svg { display: none; }
+  .claim-topic, .evidence-invite { grid-template-columns: auto 1fr; }
+  .evidence-invite { display: flex; flex-direction: column; }
+  .claim-search-field { flex-direction: column; }
+  .claim-search-field input { width: 100%; flex: auto; }
+  .case-controls > span { letter-spacing: .05em; }
+}
+@media print {
+  .claim-home, .claim-intro, .case-sheet { background: white; color: black; box-shadow: none; }
+  .claim-intro h1 span, .claim-eyebrow, .claim-lead { color: black; }
+  .claim-search, .case-pages, .case-deck::before, .copy-question, .guide-start { display: none; }
+  .claim-hero, .claim-grid { display: block; }
+  .case-sheet, .guide-pair, .guide-question, .claim-topic { break-inside: avoid; }
+}

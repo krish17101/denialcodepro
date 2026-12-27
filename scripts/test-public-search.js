@@ -145,4 +145,66 @@ test('directory and member search point to a rendered, sourced section', () => {
     assert(html.includes('href="' + url + '"'));
   }
 });
+const {guideCases} = load('lib/public/guide-cases.ts');
+const {searchGuideLinks} = load('lib/public/search.ts');
+const {GuideArticle} = load('app/guides/GuideArticle.tsx');
+const home = renderToStaticMarkup(React.createElement(load('app/page.tsx').default));
+const directory = renderToStaticMarkup(React.createElement(load('app/guides/page.tsx').default));
+const situations = {
+  'trace-a-duplicate-claim': 'duplicate claim but no payment',
+  'build-a-deadline-evidence-record': 'which date counts for timely filing?',
+  'compare-a-prior-authorization-with-the-claim': 'authorization matches but claim still denied',
+  'find-the-claim-response': 'payer received fewer units',
+  'choose-a-correction-or-review': 'wrong place of service',
+  'check-coverage-on-the-service-date': 'last covered day',
+  'medicare-other-insurance-primary': 'Medicare still denied after COB update',
+  'trace-a-medical-records-request': 'signed order missing from the packet',
+  'workers-comp-medical-claim': 'workers comp case pending',
+};
+test('each published guide has its own fictional comparison', () => {
+  assert.equal(guideCases.length, published.size);
+  assert.deepEqual(new Set(guideCases.map(c => c.slug)), published);
+  assert.equal(new Set(guideCases.map(c => c.ask)).size, published.size);
+});
+test('homepage offers safe search, both case controls and a working first link', () => {
+  assert(home.includes('aria-label="Previous example"') && home.includes('aria-label="Next example"'));
+  assert(home.includes('href="/guides/' + guideCases[0].slug + '#compare-records"'));
+  assert(home.includes('Leave out patient details') && !home.includes('name="q"'));
+  assert(home.includes('href="/tools/evidence-checklist"'));
+});
+for (const item of guideCases) {
+  const path = '/guides/' + item.slug;
+  const href = path + '#compare-records';
+  test('topic and example navigation: ' + item.slug, () => {
+    assert(home.includes('href="' + path + '"'));
+    assert(directory.includes('href="' + href + '"'));
+    assert.equal(searchGuideLinks(item.topic)[0]?.slug, item.slug);
+    for (const q of [item.title, situations[item.slug]]) {
+      assert.equal(searchGuideLinks(q)[0]?.href, href);
+      assert(typeahead(q).includes('href="' + href + '"'));
+      assert(render(q).includes('href="' + href + '"'));
+    }
+  });
+  test('record comparison and next step: ' + item.slug, () => {
+    const guide = getPublicGuide(item.slug);
+    const html = renderToStaticMarkup(React.createElement(GuideArticle, {slug:item.slug}));
+    assert.equal((html.match(/<h1\b/g) || []).length, 1);
+    const ids = Array.from(html.matchAll(/\sid="([^"]+)"/g), match => match[1]);
+    assert.equal(new Set(ids).size, ids.length);
+    for (const match of html.matchAll(/href="#([^"]+)"/g)) assert(ids.includes(match[1]), match[1]);
+    const comparison = html.split('id="compare-records"')[1]?.split('</section>')[0];
+    assert(comparison && comparison.includes('Fictional case'));
+    assert.equal(item.records.length, 2);
+    assert(item.records.flat().every(text => comparison.includes(text)));
+    assert(comparison.includes(item.ask) && comparison.includes('Copy question'));
+    assert(guide.branches[item.finding - 1]);
+    assert(comparison.includes('href="#finding-' + item.finding + '"'));
+    for (const source of guide.sourceLinks) assert(html.includes('href="' + source.url + '"'));
+  });
+}
+test('code and records access guards run before case matching', () => {
+  for (const q of ['PR-227', 'CO-19', 'how do I obtain my medical records with a signed order missing from the packet']) {
+    assert.equal(searchGuideLinks(q).length, 0);
+  }
+});
 console.log(JSON.stringify({passed:count,failed:0,scope:'Search ranking, scope, escaping and server-rendered controls; not browser interaction tests'}));
