@@ -10,7 +10,7 @@ const relative = p => path.relative(root,p).replaceAll('\\','/');
 let count=0;
 function test(name,fn){fn();count++;console.log('PASS '+name);}
 const allowed=['app/page.tsx','app/about/page.tsx','app/contact/page.tsx','app/disclaimer/page.tsx','app/guides/page.tsx','app/guides/workers-comp-medical-claim/page.tsx','app/guides/check-coverage-on-the-service-date/page.tsx','app/guides/trace-a-duplicate-claim/page.tsx', 'app/guides/medicare-other-insurance-primary/page.tsx', 'app/guides/trace-a-medical-records-request/page.tsx','app/guides/compare-a-prior-authorization-with-the-claim/page.tsx','app/guides/find-the-claim-response/page.tsx','app/guides/choose-a-correction-or-review/page.tsx','app/guides/build-a-deadline-evidence-record/page.tsx','app/methodology/page.tsx','app/privacy-policy/page.tsx','app/search/page.tsx','app/sources/page.tsx','app/terms/page.tsx','app/tools/evidence-checklist/page.tsx'];
-const entries=walk(path.join(root,'app')).filter(p=>/\/(page|route)\.[jt]sx?$/.test(p));
+const entries=walk(path.join(root,'app')).filter(p=>/\/(page|route)\.[jt]sx?$/.test(relative(p)));
 test('exact approved route-entry set',()=>assert.deepEqual(entries.map(relative).sort(),allowed.sort()));
 const seen=new Set();
 const visit=p=>{
@@ -34,7 +34,7 @@ const visit=p=>{
  };inspect(source);
 };
 test('public dependency graph excludes held knowledge',()=>{
- for(const entry of [...entries,...walk(path.join(root,'app')).filter(p=>/\/(layout|not-found|sitemap|robots)\.[jt]sx?$/.test(p))])visit(entry);
+ for(const entry of [...entries,...walk(path.join(root,'app')).filter(p=>/\/(layout|not-found|sitemap|robots)\.[jt]sx?$/.test(relative(p)))])visit(entry);
 });
 if(process.argv.includes('--preservation')) {
 const manifest=JSON.parse(fs.readFileSync(path.join(root,'docs/launch-readiness/held-routes.json'),'utf8'));

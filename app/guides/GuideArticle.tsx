@@ -1,9 +1,11 @@
 import Link from 'next/link';
+import { CopyTextButton } from '../components/v3/CopyTextButton';
+import { guideCases, type GuideCase } from '../../lib/public/guide-cases';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { brand, origin, pageSeo } from '../../lib/public/page-seo';
 import { StructuredData } from '../components/StructuredData';
-import { getPublicGuide } from '../../lib/public/guides';
+import { getPublicGuide, memberRequest, remittanceExample } from '../../lib/public/guides';
 
 const followUps: Record<string, { slug: string; finding: number }[]> = {
   'find-the-claim-response': [
@@ -56,8 +58,63 @@ export function guideMetadata(slug: string): Metadata {
   return pageSeo('/guides/' + g.slug, g.title, g.summary, 'article');
 }
 
+function CaseComparison({ item }: { item: GuideCase }) {
+  return (
+    <section id="compare-records" tabIndex={-1} aria-labelledby="case-title" className="guide-case">
+      <p className="case-kicker">Fictional case · {item.topic}</p>
+      <h2 id="case-title">{item.title}</h2>
+      <dl className="guide-pair">
+        {item.records.map(([label, value]) => (
+          <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+        ))}
+      </dl>
+      <p className="guide-reading">{item.reading}</p>
+      <div className="guide-question">
+        <h3>A question for your follow-up</h3>
+        <p>“{item.ask}”</p>
+        <CopyTextButton key={item.slug} text={item.ask} buttonLabel="Copy question" />
+      </div>
+      <div className="case-actions">
+        <a href={'#finding-' + item.finding}>See the next step for this case <span aria-hidden="true">→</span></a>
+        <a href="#first-check">Check the guide’s scope</a>
+      </div>
+    </section>
+  );
+}
+
+function RemittanceExample() {
+  const question = 'Which adjustment applies to the second service, and is there a separate remark or request for that line?';
+  return (
+    <aside className="remit-example" aria-labelledby="remit-title">
+      <p className="case-kicker">Fictional remittance · One claim</p>
+      <h3 id="remit-title">A payment arrived. Which line needs a closer look?</h3>
+      <table>
+        <caption className="sr-only">Illustrative amounts for two services on the same claim</caption>
+        <thead><tr><th scope="col">Service</th><th scope="col">Billed</th><th scope="col">Paid</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Line 1 · Visit</th><td>$90</td><td>$90</td></tr>
+          <tr><th scope="row">Line 2 · Test</th><td>$40</td><td>$0</td></tr>
+        </tbody>
+      </table>
+      <p>The account shows a $90 payment. A colleague wants to send the entire claim again.</p>
+      <details>
+        <summary>What would you check before resubmitting?</summary>
+        <p>Start with the $40 test. The visit already shows a payment, and $0 alone does not explain what happened to the test. Find the adjustment amount and any remarks attached to line 2. Check whether the payer also issued a claim-level notice.</p>
+        <p>If the payer shows a different service, compare the original submission with the received record. If the service matches, ask which decision or request remains open and check its deadline.</p>
+        <div className="guide-question">
+          <h4>Ask the payer</h4>
+          <p>“{question}”</p>
+          <CopyTextButton text={question} buttonLabel="Copy this question" />
+        </div>
+      </details>
+      <Link href="/search">Look up the codes on your remittance</Link>
+    </aside>
+  );
+}
+
 export function GuideArticle({ slug }: { slug: string }) {
   const g = guide(slug);
+  const comparison = guideCases.find(c => c.slug === g.slug);
   const url = origin + '/guides/' + g.slug;
   const crumbs = [{ name: 'Home', path: '/' }, { name: 'Investigation guides', path: '/guides' }, { name: g.title, path: '/guides/' + g.slug }];
   const publisher = { '@type': 'Organization', '@id': origin + '/#publisher', name: brand, url: origin + '/about' };
@@ -72,15 +129,21 @@ export function GuideArticle({ slug }: { slug: string }) {
   });
 
   return (
-    <main id="main-content" tabIndex={-1} className="mx-auto max-w-4xl px-5 py-6 sm:py-12">
+    <main id="main-content" tabIndex={-1} className="claim-article mx-auto max-w-4xl px-5 py-6 sm:py-10">
       <StructuredData data={graph} />
       <nav aria-label="Breadcrumb"><ol className="flex flex-wrap gap-x-2 gap-y-1 text-sm text-slate-600">
         {crumbs.map((c, i) => <li key={c.path} className={i === crumbs.length - 1 ? 'hidden sm:list-item' : undefined}>{i > 0 && <span aria-hidden="true" className="mr-2">/</span>}{i === crumbs.length - 1 ? <span aria-current="page">{c.name}</span> : <Link className="font-semibold text-navy-700 underline" href={c.path}>{c.name}</Link>}</li>)}
       </ol></nav>
       <h1 className="mt-5 text-3xl font-bold leading-tight text-navy-800 sm:text-4xl">{g.title}</h1>
-      <a href="#next-steps" className="mt-2 inline-flex min-h-11 items-center font-semibold text-navy-700 underline">Choose your next step</a>
       <p className="mt-2 text-lg text-slate-600">{g.summary}</p>
       <p className="mt-3 text-sm text-slate-500">By <Link href="/about" className="underline">DenialCodePro</Link> · <Link href="/methodology" className="underline">Editorial approach</Link> · Workflow updated {g.updatedOn ?? '27 October 2026'} · Fictional examples</p>
+
+      <nav className="guide-start" aria-label="Choose where to start">
+        <a href="#next-steps">Choose your next step <span aria-hidden="true">↓</span></a>
+        {comparison && <a href="#compare-records">Compare two records</a>}
+        {g.slug === remittanceExample.slug && <a href="#check-4">Read a remittance</a>}
+        {g.slug === memberRequest.slug && <a href="#check-6">Member information requests</a>}
+      </nav>
 
       <section id="first-check" tabIndex={-1} className="scroll-mt-24 mt-7 rounded-xl border border-emerald-200 bg-emerald-50 p-6">
         <h2 className="font-bold text-emerald-900">What to check first</h2>
@@ -97,8 +160,8 @@ export function GuideArticle({ slug }: { slug: string }) {
       </nav>
 
       <section id="next-steps" tabIndex={-1} className="scroll-mt-24 mt-7">
-        <h2 className="text-2xl font-bold text-navy-800">Match the finding to a next step</h2>
-        <p className="mt-3 text-slate-600">Choose the statement that matches your records to jump to its checks and next action. If the facts are unclear, use the uncertain or conflicting-information route below.</p>
+        <h2 className="text-2xl font-bold text-navy-800">What matches your records?</h2>
+        <p className="mt-3 text-slate-600">Choose a situation to see what to verify and what evidence to keep.</p>
         <nav aria-label="Find your situation" className="mt-4 rounded-xl border border-slate-200 bg-white p-3 sm:p-4">
           <ul className="divide-y divide-slate-100">
             {g.branches.map((b, index) => (
@@ -114,9 +177,9 @@ export function GuideArticle({ slug }: { slug: string }) {
         <div className="mt-5 space-y-4">
           {g.branches.map((b, index) => (
             <article id={`finding-${index + 1}`} tabIndex={-1} key={b.finding} className="scroll-mt-24 rounded-xl border border-slate-200 bg-white p-6">
-              <h3 className="font-bold text-navy-800">If: {b.finding}</h3>
-              <p className="mt-3 text-slate-700"><strong>Then:</strong> {b.action}</p>
-              <p className="mt-3 text-sm text-slate-600"><strong>Keep:</strong> {b.keep}</p>
+              <h3 className="finding-heading"><span aria-hidden="true">{index + 1}</span>{b.finding}</h3>
+              <p className="mt-3 leading-relaxed text-slate-700">{b.action}</p>
+              <div className="finding-evidence"><h4>Evidence to keep</h4><p>{b.keep}</p></div>
               <div className="mt-3 flex flex-wrap gap-x-5">
                 <Link href={`/tools/evidence-checklist#from=${g.slug}&finding=${index + 1}`} className="inline-flex min-h-11 items-center font-semibold text-navy-700 underline">Build a checklist for this finding</Link>
                 <a href="#next-steps" className=" inline-flex min-h-11 items-center text-sm font-semibold text-navy-700 underline">Choose a different finding</a>
@@ -125,6 +188,8 @@ export function GuideArticle({ slug }: { slug: string }) {
           ))}
         </div>
       </section>
+
+      {comparison && <CaseComparison item={comparison} />}
 
       <nav id="detailed-checks" tabIndex={-1} aria-label="Detailed checks" className="scroll-mt-24 mt-9 rounded-xl border border-slate-200 bg-slate-50 p-5">
         <h2 className="text-xl font-bold text-navy-800">Go to a detailed check</h2>
@@ -138,6 +203,22 @@ export function GuideArticle({ slug }: { slug: string }) {
         <section id={`check-${index + 1}`} tabIndex={-1} className="scroll-mt-24 mt-9" key={s.title}>
           <h2 className="text-2xl font-bold text-navy-800">{s.title}</h2>
           {s.paragraphs.map(p => <p className="mt-4 leading-relaxed text-slate-700" key={p}>{p}</p>)}
+          {remittanceExample.href === '/guides/' + g.slug + '#check-' + (index + 1) && <RemittanceExample />}
+          {s.steps && (
+            <ul className="mt-4 space-y-4">
+              {s.steps.map(step => <li key={step.label} className="border-l-4 border-emerald-600 pl-4">
+                <h3 className="font-semibold text-navy-800">{step.label}</h3>
+                <p className="mt-1 leading-relaxed text-slate-700">{step.detail}</p>
+              </li>)}
+            </ul>
+          )}
+          {s.question && (
+            <div className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-emerald-900">
+              <h3 className="font-semibold">A question to ask the plan</h3>
+              <p className="mt-2 leading-relaxed">“{s.question}”</p>
+            </div>
+          )}
+          {s.note && <p className="mt-4 leading-relaxed text-slate-700">{s.note}</p>}
           {s.sourceUrls?.map(url => <p className="mt-3 text-sm" key={url}><a href={url} className="font-semibold text-navy-700 underline">Source: {g.sourceLinks.find(ref => ref.url === url)?.title}</a></p>)}
         </section>
       ))}
@@ -153,8 +234,8 @@ export function GuideArticle({ slug }: { slug: string }) {
       ) : null}
 
       <section id="examples" tabIndex={-1} className="scroll-mt-24 mt-9">
-        <h2 className="text-2xl font-bold text-navy-800">Work through an example</h2>
-        {g.examples.map(e => <article className="mt-5 rounded-xl border border-slate-200 bg-white p-6" key={e.title}><h3 className="font-bold text-navy-800">{e.title}</h3><p className="mt-3 text-slate-700"><strong>Facts:</strong> {e.facts}</p><p className="mt-3 text-slate-700"><strong>Reasoning:</strong> {e.reasoning}</p><p className="mt-3 text-slate-700"><strong>Conditional action:</strong> {e.action}</p></article>)}
+        <h2 className="text-2xl font-bold text-navy-800">More fictional examples</h2>
+        {g.examples.map(e => <article className="mt-5 rounded-xl border border-slate-200 bg-white p-6" key={e.title}><h3 className="font-bold text-navy-800">{e.title}</h3><p className="mt-3 text-slate-700"><strong className="block">What happened</strong> {e.facts}</p><p className="mt-3 text-slate-700"><strong className="block">How to read it</strong> {e.reasoning}</p><p className="mt-3 text-slate-700"><strong className="block">What to check next</strong> {e.action}</p></article>)}
       </section>
 
       <section id="sources" tabIndex={-1} className="scroll-mt-24 mt-9 border-t border-slate-200 pt-7">

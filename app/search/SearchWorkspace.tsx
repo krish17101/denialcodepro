@@ -26,7 +26,7 @@ export function SearchWorkspace({ initialQuery }: { initialQuery: string }) {
   }, [query]);
 
   return <>
-    <SearchBox key={query} initialQuery={query} />
+    <SearchBox key={query} initialQuery={query} submitted />
     <div className="mt-8"><SearchResults query={query} /></div>
   </>;
 }
