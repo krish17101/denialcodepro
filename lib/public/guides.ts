@@ -16,10 +16,10 @@ export type PublicGuide = {
 export const publicGuides: PublicGuide[] = [
  {
   "slug": "find-the-claim-response",
-  "title": "Claim rejected, pending or denied? How to read the response",
-  "summary": "Find out whether the message reports a submission problem, a processing status, or a payment decision. Then choose the right investigation.",
+  "title": "Claim rejection, pending status or denial?",
+  "summary": "Read a claim response or remittance advice. Match the service line, check for a missing reply and identify the next record to request.",
   "firstCheck": "Open the actual response, not just the account status. Match its sender and claim reference to the submission you sent. Read whether it identifies a rejection, a pending item, or a decision on a particular claim or line.",
-  "updatedOn": "27 December 2026",
+  "updatedOn": "28 December 2026",
   "sourcesCheckedOn": "27 December 2026",
   "scopeNote": "The steps below are editorial investigation recommendations. The CMS facts are labeled for Original Medicare fee-for-service; other payers need their own instructions. This page does not interpret an adjustment code, establish a deadline or appeal right, or authorize patient billing.",
   "branches": [
@@ -80,9 +80,11 @@ export const publicGuides: PublicGuide[] = [
       ]
     },
     {
-      "title": "4. Read the affected item, not just the payment total",
+      "title": "4. How to read a Medicare remittance advice",
       "paragraphs": [
-        "CMS explains that a Medicare remittance can contain decisions for several claims, with information at claim or service-line level and adjustments at provider level. Find the item being investigated before connecting a message or amount to it. A difference in the total deposit does not, on its own, identify that item’s problem."
+        "Start with the service date and line you need to explain. One Medicare remittance can cover several claims. Match the line to the submitted service, then read any adjustments on that line and the claim as a whole.",
+        "On an electronic remittance advice (ERA), the group code indicates how the payer assigned financial responsibility. The claim adjustment reason code (CARC) explains an adjustment. A remittance advice remark code (RARC) can add context. Read them together before deciding what to ask.",
+        "If a difference appears only in the provider balance (PLB), check the provider-level entry separately. The deposit total alone cannot tell you which claim to change. Confirm any patient responsibility against the full decision and applicable rules before billing."
       ],
       "sourceUrls": [
         "https://www.cms.gov/medicare/coding-billing/electronic-billing/health-care-payment-remittance-advice"
@@ -172,8 +174,8 @@ export const publicGuides: PublicGuide[] = [
 },
  {
   "slug": "choose-a-correction-or-review",
-  "title": "Corrected claim or appeal? What to check before choosing",
-  "summary": "Check whether the submitted information is wrong, the processing is wrong, or you disagree with a decision. Each finding needs a different response.",
+  "title": "Corrected claim or appeal? How to decide",
+  "summary": "Compare the submitted claim with the payer’s record. Find out when to check correction instructions and when to look for a review process.",
   "firstCheck": "Put the submitted claim, the response and the documented service side by side. Write down the exact value or decision you dispute. Also establish whether the receiver returned the claim, is still processing it, or issued a decision.",
   "updatedOn": "31 October 2026",
   "sourcesCheckedOn": "31 October 2026",
@@ -295,8 +297,8 @@ export const publicGuides: PublicGuide[] = [
 },
  {
   "slug": "build-a-deadline-evidence-record",
-  "title": "Proof of timely filing and appeal deadlines: which records count?",
-  "summary": "Identify the action, the rule and the event that starts the clock. Keep the evidence with the date so another biller can check it.",
+  "title": "Proof of timely filing and appeal deadlines",
+  "summary": "Check a filing deadline against the payer’s instructions. Compare clearinghouse records, payer receipts and the date of the decision.",
   "firstCheck": "Name the action that is due: initial claim filing, correction, a particular review or appeal, or a response to an information request. Identify who is acting and the payer/product. Then find the written requirement for that exact process.",
   "updatedOn": "31 October 2026",
   "sourcesCheckedOn": "31 October 2026",
@@ -446,8 +448,8 @@ export const publicGuides: PublicGuide[] = [
 },
 {
   "slug": "workers-comp-medical-claim",
-  "title": "Workers’ comp or health insurance: where should this medical claim go?",
-  "summary": "A health plan points to a work injury. Check whether the workers’ compensation carrier accepts this particular service before sending the bill elsewhere.",
+  "title": "Workers’ comp or health insurance for an injury?",
+  "summary": "Check whether the workers’ compensation carrier reviewed the specific service in question and what evidence to request from each payer.",
   "firstCheck": "Put the health plan’s notice next to the billed line. Which visit, treatment and date does it question? Now look for a carrier decision about that same service. An employer name, accident date or case number gives you a lead; none tells you what the carrier decided about this bill.",
   "updatedOn": "19 November 2026",
   "sourcesCheckedOn": "19 November 2026",
@@ -523,8 +525,8 @@ export const publicGuides: PublicGuide[] = [
 },
  {
   "slug": "check-coverage-on-the-service-date",
-  "title": "Coverage ended before the visit? Check eligibility on the service date",
-  "summary": "A job-based health plan says coverage ended. Find the last covered day for the person on the claim and check whether a later enrollment change includes the visit.",
+  "title": "Coverage ended? Verify the date of service",
+  "summary": "Compare the last day of employer coverage with the visit date. Check enrollment changes and confirm which policy the payer reviewed.",
   "firstCheck": "Open the payer’s response beside the claim you sent. Pick one disputed service line. Read its date of service and the plan and member details you used. Ask which coverage period the plan used for that person. Get the first covered day and, if coverage ended, the last covered day. If it gives a “termination date,” ask whether that was the last covered day or the first day without coverage.",
   "updatedOn": "24 November 2026",
   "sourcesCheckedOn": "24 November 2026",
@@ -621,8 +623,8 @@ export const publicGuides: PublicGuide[] = [
 },
 {
   "slug": "trace-a-duplicate-claim",
-  "title": "Duplicate claim denial? Find the earlier claim the payer matched",
-  "summary": "Trace the original service line and its payment decision before sending another claim. This guide uses CGS Medicare Part B as a worked example.",
+  "title": "Duplicate claim denial? Trace the original",
+  "summary": "Find the original claim and its payment decision, even when the payment was zero. Work through a CGS Medicare Part B example.",
   "firstCheck": "Open the duplicate notice alongside the payer’s claim history for the date of service. Find the earlier payer claim number and its decision on the affected line. A clearinghouse receipt or a zero balance in your posting system cannot tell you which claim the payer matched.",
   "updatedOn": "27 November 2026",
   "sourcesCheckedOn": "27 November 2026",
@@ -700,8 +702,8 @@ export const publicGuides: PublicGuide[] = [
 },
 {
   "slug": "compare-a-prior-authorization-with-the-claim",
-  "title": "Prior authorization approved but claim denied? Compare the letter with the billed service",
-  "summary": "Compare the service, date and tracking number on a Medicare hospital outpatient decision with the claim Medicare received. Identify which part of the denial still needs an answer.",
+  "title": "Prior authorization approved but claim denied?",
+  "summary": "Match a Medicare hospital outpatient authorization to the billed service, date and tracking number. Check which part of the denial remains open.",
   "firstCheck": "Place the authorization decision letter, the hospital’s saved outbound claim and the denied line together. Which service did Medicare affirm, when was it performed, and which tracking number did the contractor receive? A scheduling note marked “approved” cannot answer all three questions.",
   "updatedOn": "27 November 2026",
   "sourcesCheckedOn": "27 November 2026",
@@ -793,8 +795,8 @@ export const publicGuides: PublicGuide[] = [
 },
 {
   "slug": "medicare-other-insurance-primary",
-  "title": "Medicare says another insurer is primary. Which record needs to change?",
-  "summary": "Compare the other policy’s dates with the visit, then identify who can investigate the coverage record and who can answer for the denied claim.",
+  "title": "Medicare says another insurer pays first",
+  "summary": "Check which coverage applied on the service date. Find out who can update a coordination of benefits record and who can review the claim.",
   "firstCheck": "Read the Medicare decision for the service date. Which other plan does Medicare show, and for what period? Compare that record with dated evidence from the other insurer. Ask whether the policy once covered this person, never belonged to them, or is still active.",
   "scopeNote": "This guide covers Original Medicare coordination of benefits for an apparent group health plan. Work injuries, liability coverage and Medicare Advantage have different considerations. Use your authorized billing system to handle individual records.",
   "branches": [
@@ -879,8 +881,8 @@ export const publicGuides: PublicGuide[] = [
 },
 {
   "slug": "trace-a-medical-records-request",
-  "title": "Medical records already sent? Trace the Medicare documentation request",
-  "summary": "Match the request letter, the documents sent and the receiving office’s record. Find out whether the request is pending, the packet is incomplete or a claim decision has already been issued.",
+  "title": "Medicare still requesting medical records?",
+  "summary": "Compare the documentation request, packet and delivery receipt. Identify any missing pages and ask the reviewer what is still outstanding.",
   "firstCheck": "Open the request letter and the last response for that claim. Compare the request identifier, service dates, receiving office and contents of the packet. A successful fax or upload gives you a starting point. Ask whether the reviewer attached those documents to this exact request.",
   "scopeNote": "Worked setting: a CGS Jurisdiction 15 Part A hospital responding to a Medicare medical review Additional Documentation Request (ADR). Follow the issuer and instructions on the actual letter. Other review types and contractors have their own routes and timing.",
   "branches": [
@@ -977,6 +979,13 @@ export const memberRequest = {
   href: '/guides/find-the-claim-response#check-6',
   title: 'The plan asked the member for information. What if they already replied?',
   summary: 'Match the receipt to the request, check who still needs to respond and see what to ask the plan.',
+};
+
+export const remittanceExample = {
+  slug: 'find-the-claim-response',
+  href: '/guides/find-the-claim-response#check-4',
+  title: 'How to read a Medicare remittance advice',
+  summary: 'Follow a fictional two-line claim and see where group codes, reasons and remarks fit.',
 };
 
 // Only the finding and its evidence are needed by the interactive checklist.

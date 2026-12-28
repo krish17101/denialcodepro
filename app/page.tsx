@@ -1,8 +1,6 @@
 import Link from 'next/link';
-import {
-  ArrowRight, ArrowUpRight, ArrowRightLeft, Briefcase, CalendarDays, ClipboardCheck,
-  Clock, Copy, FileSearch, FileText, FolderOpen, ListChecks, ShieldCheck,
-} from 'lucide-react';
+import { ArrowRight, ArrowUpRight, ListChecks } from 'lucide-react';
+import { TopicIcon } from './components/TopicIcon';
 import { CasePreview } from './components/CasePreview';
 import { StructuredData } from './components/StructuredData';
 import { SearchBox } from './components/v3/SearchBox';
@@ -10,18 +8,6 @@ import { guideCases } from '../lib/public/guide-cases';
 import { brand, origin, pageSeo } from '../lib/public/page-seo';
 
 export const metadata = pageSeo("/", "Medical billing claim denial guides", "Investigate a rejected or denied medical claim. Compare the response with the submitted claim, check filing deadlines, and choose a supported next step.");
-
-const topicIcons: Record<string, typeof FileSearch> = {
-  'trace-a-duplicate-claim': Copy,
-  'build-a-deadline-evidence-record': Clock,
-  'compare-a-prior-authorization-with-the-claim': ShieldCheck,
-  'find-the-claim-response': FileSearch,
-  'choose-a-correction-or-review': ClipboardCheck,
-  'check-coverage-on-the-service-date': CalendarDays,
-  'medicare-other-insurance-primary': ArrowRightLeft,
-  'trace-a-medical-records-request': FolderOpen,
-  'workers-comp-medical-claim': Briefcase,
-};
 
 export default function HomePage() {
   const previews = guideCases.map(({ slug, title, records }) => ({ slug, title, records }));
@@ -34,7 +20,7 @@ export default function HomePage() {
             <p className="claim-eyebrow">U.S. medical billing guides</p>
             <h1 id="claim-title">Find the next step for a <span>denied claim.</span></h1>
             <p className="claim-lead">
-              Describe what the payer said to find a guide, or enter a remittance code to open its official reference.
+              Search the wording on your notice, a remittance code or both. Find a guide and check the official code lists.
             </p>
             <SearchBox home />
           </div>
@@ -47,21 +33,18 @@ export default function HomePage() {
           <Link href="/guides">All guides <ArrowRight size={17} aria-hidden="true" /></Link>
         </div>
         <ul className="claim-grid">
-          {guideCases.map(item => {
-            const Icon = topicIcons[item.slug] ?? FileText;
-            return (
-              <li key={item.slug}>
-                <Link className="claim-topic" href={'/guides/' + item.slug}>
-                  <span className="claim-icon"><Icon size={21} aria-hidden="true" /></span>
-                  <div>
-                    <h3>{item.topic}</h3>
-                    <p>{item.hint}</p>
-                  </div>
-                  <ArrowUpRight className="claim-jump" size={17} aria-hidden="true" />
-                </Link>
-              </li>
-            );
-          })}
+          {guideCases.map(item => (
+            <li key={item.slug}>
+              <Link className="claim-topic" href={'/guides/' + item.slug}>
+                <TopicIcon slug={item.slug} />
+                <div>
+                  <h3>{item.topic}</h3>
+                  <p>{item.hint}</p>
+                </div>
+                <ArrowUpRight className="claim-jump" size={17} aria-hidden="true" />
+              </Link>
+            </li>
+          ))}
         </ul>
         <div className="evidence-invite">
           <ListChecks size={32} aria-hidden="true" />

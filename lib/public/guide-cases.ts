@@ -2,6 +2,7 @@
 export type GuideCase = {
   slug: string;
   topic: string;
+  group: 'Claim decisions' | 'Coverage' | 'Evidence & deadlines';
   hint: string;
   title: string;
   records: [[string, string], [string, string]];
@@ -13,6 +14,7 @@ export type GuideCase = {
 export const guideCases: GuideCase[] = [
   {
     slug: 'trace-a-duplicate-claim',
+    group: 'Claim decisions',
     topic: 'Duplicate claim',
     hint: 'Trace the original claim and see what happened to the payment.',
     title: 'A duplicate denial, but no payment',
@@ -26,6 +28,7 @@ export const guideCases: GuideCase[] = [
   },
   {
     slug: 'build-a-deadline-evidence-record',
+    group: 'Evidence & deadlines',
     topic: 'Timely filing & appeals',
     hint: 'Find the event that starts the clock and the receipt that matters.',
     title: 'Which date proves timely filing?',
@@ -39,6 +42,7 @@ export const guideCases: GuideCase[] = [
   },
   {
     slug: 'compare-a-prior-authorization-with-the-claim',
+    group: 'Evidence & deadlines',
     topic: 'Prior authorization',
     hint: 'Compare the approved service, date and tracking number with the denial.',
     title: 'Authorization matches. Why a denial?',
@@ -52,6 +56,7 @@ export const guideCases: GuideCase[] = [
   },
   {
     slug: 'find-the-claim-response',
+    group: 'Claim decisions',
     topic: 'Claim status & rejections',
     hint: 'Separate a file receipt, a rejection and a payer decision.',
     title: 'Two different unit counts',
@@ -65,6 +70,7 @@ export const guideCases: GuideCase[] = [
   },
   {
     slug: 'choose-a-correction-or-review',
+    group: 'Claim decisions',
     topic: 'Correction or appeal',
     hint: 'Decide which discrepancy needs a correction or a review.',
     title: 'A decision for the wrong location?',
@@ -78,6 +84,7 @@ export const guideCases: GuideCase[] = [
   },
   {
     slug: 'check-coverage-on-the-service-date',
+    group: 'Coverage',
     topic: 'Coverage & eligibility',
     hint: 'Check the plan, member and coverage period for the actual visit.',
     title: 'Was June 30 a covered day?',
@@ -91,6 +98,7 @@ export const guideCases: GuideCase[] = [
   },
   {
     slug: 'medicare-other-insurance-primary',
+    group: 'Coverage',
     topic: 'Medicare payer order',
     hint: 'Separate an insurance record update from a claim decision.',
     title: 'The policy changed. Did the claim?',
@@ -104,6 +112,7 @@ export const guideCases: GuideCase[] = [
   },
   {
     slug: 'trace-a-medical-records-request',
+    group: 'Evidence & deadlines',
     topic: 'Medical records requests',
     hint: 'Match the request to the packet, delivery receipt and open items.',
     title: 'A packet arrived with a page missing',
@@ -117,6 +126,7 @@ export const guideCases: GuideCase[] = [
   },
   {
     slug: 'workers-comp-medical-claim',
+    group: 'Coverage',
     topic: 'Workers’ compensation',
     hint: 'Check which services the injury carrier actually reviewed.',
     title: 'A case number with no service decision',

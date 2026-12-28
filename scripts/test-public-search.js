@@ -224,4 +224,78 @@ test('a result links the entire card with a distinct accessible name and descrip
   assert(card.includes('aria-labelledby="result-find-the-claim-response"') && card.includes('id="result-find-the-claim-response"'));
   assert(card.includes('aria-describedby="summary-find-the-claim-response"') && card.includes('id="summary-find-the-claim-response"'));
 });
+const {searchParts} = load('lib/public/search.ts');
+const {remittanceExample, publicGuides} = load('lib/public/guides.ts');
+for (const [query, ids, words, href] of [
+  ['PR-227: member already responded', ['227'], 'member already responded', memberRequest.href],
+  ['PR 227 denial code member questionnaire', ['227'], 'member questionnaire', memberRequest.href],
+  ['duplicate claim CO-19', ['19'], 'duplicate claim', '/guides/trace-a-duplicate-claim'],
+  ['CO-19 / N123 — timely filing', ['19','N123'], 'timely filing', '/guides/build-a-deadline-evidence-record'],
+  ['RARC MA01, payer received fewer units', ['MA01'], 'payer received fewer units', '/guides/find-the-claim-response#compare-records'],
+  ['coverage ended: CARC 16 + N123', ['16','N123'], 'coverage ended', '/guides/check-coverage-on-the-service-date'],
+]) test('match the wording independently of the reference: ' + query, () => {
+  const parts = searchParts(query);
+  assert.deepEqual(parts.refs.map(r => r.id), ids);
+  assert.equal(parts.words, words);
+  assert.deepEqual(searchGuideLinks(query), searchGuideLinks(words));
+  assert.equal(searchGuideLinks(query)[0]?.href, href);
+  const html = render(query);
+  assert(typeahead(query).includes('href="' + href + '"'));
+  assert(html.includes('href="' + href + '"') && html.includes('Guide matches use only the words'));
+  for (const ref of parts.refs) assert(html.includes('href="' + ref.url + '"'));
+  assert(!html.includes('No matching guide found'));
+});
+for (const q of ['claim 227', '227 member already responded', 'member ID 12345678', 'received $19', '12/21/2026 coverage ended', 'PR-123456 duplicate claim', 'patient 123 CO-19 on file', 'CO-19X duplicate claim']) {
+  test('do not extract numbers or fragments: ' + q, () => assert.deepEqual(searchParts(q).refs, []));
+}
+test('same reason with two different groups keeps both groups', () => {
+  const q = 'PR-19 / CO-19 / CO19';
+  assert.deepEqual(searchParts(q).refs.map(r => r.group), ['PR', 'CO']);
+  assert(render(q).includes('https://x12.org/codes/claim-adjustment-group-codes'));
+  assert(!searchGuideLinks(q).length);
+});
+test('unsupported words never turn a code into a recommendation', () => {
+  assert.equal(searchGuideLinks('PR-227 pancakes').length, 0);
+  assert(render('PR-227 pancakes').includes('No guide matched'));
+  assert(render('CO-19 how do I obtain my medical records').includes('obtaining personal copies'));
+});
+test('mixed search never sends the description to an official list', () => {
+  const html = render('CO-19 member already responded <script>');
+  const links = Array.from(html.matchAll(/<a [^>]*href="https:\/\/x12.org[^>]*>/g), m => m[0]);
+  assert.equal(links.length, 2);
+  assert(links.every(a => a.includes('no-referrer') && !a.includes('responded') && !a.includes('?')));
+  assert(!html.includes('<script>'));
+});
+for (const q of ['how to read a remittance advice', 'CARC vs RARC', 'ERA', 'read a Medicare remittance']) {
+  test('read an example: ' + q, () => {
+    assert.equal(searchGuideLinks(q)[0].href, remittanceExample.href);
+    assert(render(q).includes(remittanceExample.href));
+  });
+}
+test('the article shows a sourced remittance example on the linked section only', () => {
+  const html = renderToStaticMarkup(React.createElement(GuideArticle, {slug: remittanceExample.slug}));
+  const section = html.split('id="check-4"')[1].split('</section>')[0];
+  assert(section.includes('cms.gov/') && section.includes('remittance-advice'));
+  assert(section.includes('Line 2') && section.includes('$40') && section.includes('RARC'));
+  assert(section.includes('<summary>') && section.includes('Copy this question'));
+  assert(directory.includes(remittanceExample.href) && render('CO-19').includes(remittanceExample.href));
+});
+test('guide directory renders every article and filter before hydration', () => {
+  assert(directory.includes('role="search"') && !directory.includes('name="q"'));
+  assert(directory.includes('Filter guides by topic') && directory.includes('aria-pressed="true"'));
+  for (const guide of publicGuides) assert(directory.includes('href="/guides/' + guide.slug + '"'));
+  for (const group of new Set(guideCases.map(c => c.group))) assert(directory.includes('>' + group.replace(/&/g, '&amp;') + '</button>'));
+});
+test('all guide metadata uses the correct canonical URL and distinct descriptions', () => {
+  const {guideMetadata} = load('app/guides/GuideArticle.tsx');
+  assert.equal(new Set(publicGuides.map(g => g.summary)).size, publicGuides.length);
+  assert.equal(new Set(publicGuides.map(g => g.title)).size, publicGuides.length);
+  for (const g of publicGuides) {
+    const meta = guideMetadata(g.slug);
+    assert.equal(meta.alternates.canonical, 'https://denialcodepro.com/guides/' + g.slug);
+    assert(meta.title.absolute.includes(g.title));
+    assert.equal(meta.description, g.summary);
+    assert.equal(meta.openGraph.description, g.summary);
+  }
+});
 console.log(JSON.stringify({passed:count,failed:0,scope:'Search ranking, scope, escaping and server-rendered controls; not browser interaction tests'}));

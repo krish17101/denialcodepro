@@ -1,42 +1,50 @@
-import { pageSeo } from '../../lib/public/page-seo';
 import Link from 'next/link';
+import { ArrowRight, ListChecks } from 'lucide-react';
+import { SearchBox } from '../components/v3/SearchBox';
 import { guideCases } from '../../lib/public/guide-cases';
-import { memberRequest, publicGuides } from '../../lib/public/guides';
-export const metadata = pageSeo("/guides", "Medical billing guides for denied, missing and duplicate claims", "Find the first record to check for a missing claim, inactive coverage, a duplicate denial, payer order, a medical records request or an appeal deadline.");
+import { memberRequest, publicGuides, remittanceExample } from '../../lib/public/guides';
+import { pageSeo } from '../../lib/public/page-seo';
+import { GuideDirectory } from './GuideDirectory';
+
+export const metadata = pageSeo('/guides', 'Medical claim denial guides for billers',
+  'Search a payer notice or remittance code. Compare records for duplicate claims, prior authorization, coverage and filing deadlines with worked examples.');
+
+const cards = publicGuides.map(({ slug, title }) => {
+  const example = guideCases.find(item => item.slug === slug);
+  if (!example) throw new Error('Missing example for ' + slug);
+  return { slug, title, group: example.group, hint: example.hint, example: example.title };
+});
 
 export default function GuidesPage() {
   return (
-    <main id="main-content" tabIndex={-1} className="mx-auto max-w-5xl px-5 py-12">
-      <h1 className="text-3xl font-bold text-navy-800">Claim investigation guides</h1>
-      <p className="mt-4 text-slate-600">
-        Choose the guide that matches the question on your desk. If you still need to identify the decision, start with{' '}
-        <Link className="font-semibold underline" href="/guides/find-the-claim-response#first-check">the claim-response guide</Link>.
-        Each guide shows the first record to open, the next step for different findings, and the sources behind it.
-      </p>
-      <nav aria-label="Quick links" className="mt-4 flex flex-col items-start font-semibold text-navy-800">
-        <Link className="inline-flex min-h-11 items-center py-2 underline" href={memberRequest.href}>{memberRequest.title}</Link>
-        <Link className="inline-flex min-h-11 items-center py-2 underline" href="/search">Look up an adjustment or remark code</Link>
-      </nav>
-      <ul className="guide-index">
-        {publicGuides.map(g => {
-          const item = guideCases.find(c => c.slug === g.slug);
-          const href = '/guides/' + g.slug;
-          return (
-            <li key={g.slug}>
-              <div>
-                <h2><Link href={href}>{g.title}</Link></h2>
-                <p>{g.summary}</p>
-              </div>
-              {item && (
-                <Link href={href + '#compare-records'} className="guide-sample">
-                  <span>Fictional case</span>{item.title}
-                </Link>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-      <Link className="mt-8 inline-block font-semibold text-navy-700 underline" href="/tools/evidence-checklist">Build a checklist from what you know</Link>
+    <main id="main-content" tabIndex={-1} className="guide-directory">
+      <div className="directory-intro">
+        <div className="claim-width directory-inner">
+          <div>
+            <p className="claim-eyebrow">U.S. medical billing</p>
+            <h1>Claim denial guides</h1>
+            <p className="directory-lead">Search by code, notice wording or both. Each guide shows which records to compare and what to ask next.</p>
+            <SearchBox directory />
+          </div>
+          <nav className="directory-shortcuts" aria-label="Common billing questions">
+            <h2>Start with a question</h2>
+            <Link href={remittanceExample.href}>How do I read a Medicare remittance?<ArrowRight size={17} aria-hidden="true" /></Link>
+            <Link href={memberRequest.href}>What if the member already replied?<ArrowRight size={17} aria-hidden="true" /></Link>
+            <Link href="/guides/find-the-claim-response#first-check">Was the claim rejected or denied?<ArrowRight size={17} aria-hidden="true" /></Link>
+          </nav>
+        </div>
+      </div>
+      <div className="claim-width">
+        <GuideDirectory cards={cards} />
+        <div className="evidence-invite">
+          <ListChecks size={30} aria-hidden="true" />
+          <div>
+            <h2>Unsure which record to open?</h2>
+            <p>Choose what you know to get a checklist for your next call.</p>
+          </div>
+          <Link href="/tools/evidence-checklist">Build a checklist <ArrowRight size={17} aria-hidden="true" /></Link>
+        </div>
+      </div>
     </main>
   );
 }

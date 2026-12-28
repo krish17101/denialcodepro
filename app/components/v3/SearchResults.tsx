@@ -1,6 +1,6 @@
 import Link from 'next/link';
-import { memberRequest } from '../../../lib/public/guides';
-import { codeReferences, isRecordsAccessQuestion, searchGuideLinks } from '../../../lib/public/search';
+import { memberRequest, remittanceExample } from '../../../lib/public/guides';
+import { searchParts, isRecordsAccessQuestion, searchGuideLinks } from '../../../lib/public/search';
 
 const noticeLinks = [
   { text: 'The plan needs information from the member, or the member already replied.', href: memberRequest.href },
@@ -16,27 +16,48 @@ const noticeLinks = [
 ];
 
 export function SearchResults({ query }: { query: string }) {
-  const refs = codeReferences(query);
+  const { refs, words } = searchParts(query);
   const results = searchGuideLinks(query);
   const needsDirection = Boolean(query) && results.length === 0;
+  const recordsAccess = isRecordsAccessQuestion(words);
   let heading = 'Browse the available guides';
-  if (refs.length) heading = 'Look up ' + query.trim() + ' on the remittance';
+  if (refs.length) heading = words ? 'Code references and notice wording' : 'Look up ' + query.trim() + ' on the remittance';
   else if (query) heading = needsDirection ? 'No matching guide found' : 'Guides related to “' + query + '”';
 
   return <section aria-labelledby="results-heading">
     <h2 id="results-heading" tabIndex={-1} className="break-words text-2xl font-bold text-navy-800">{heading}</h2>
-    {refs.map(ref => <div key={ref.source + ref.id} className="my-5 rounded-xl border border-slate-200 bg-white p-5">
-      <p>Look for <strong>{ref.id}</strong> in the official {ref.source} list. Check the entry’s dates and notes against the affected service line.</p>
-      <a className="mt-3 inline-block font-semibold text-navy-700 underline" href={ref.url} referrerPolicy="no-referrer">Open X12’s {ref.source} list for {ref.id}</a>
-    </div>)}
+    {refs.length > 0 && <div className="remit-lookup">
+      <p>Match the identifiers to the same claim or service line. Check the dates and notes in each official list.</p>
+      <ul>
+        {refs.map(ref => (
+          <li key={ref.source + ref.group + ref.id}>
+            {ref.group && <a href="https://x12.org/codes/claim-adjustment-group-codes" referrerPolicy="no-referrer">
+              Group <strong>{ref.group}</strong>
+            </a>}
+            <a href={ref.url} referrerPolicy="no-referrer">
+              {ref.label === 'remark code' ? 'Remark (RARC)' : 'Reason (CARC)'} <strong>{ref.id}</strong>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p>Each link opens an X12 list. Use Find on the page to check the identifier. <Link href={remittanceExample.href}>See a two-line remittance example</Link>.</p>
+    </div>}
     {needsDirection ? <>
-      {refs.length > 0 ? <p className="mb-4 text-slate-600">Choose a guide using the wording of your notice. These are possible starting points, not an interpretation of that code.</p> : <p className="my-4 text-slate-600">{isRecordsAccessQuestion(query) ? 'Our records guide covers a Medicare reviewer asking a provider for documentation. We do not yet have a guide to retaining records or obtaining personal copies.' : 'We have no guide matching that search.'} If one of these statements describes your notice, it will take you to the relevant check.</p>}
+      <p className="my-4 text-slate-600">
+        {recordsAccess
+          ? 'Our records guide covers a Medicare reviewer asking a provider for documentation. We do not yet have a guide to retaining records or obtaining personal copies.'
+          : refs.length > 0
+            ? <>{words && 'No guide matched the extra wording. '}Choose a guide using your notice. These are possible starting points, not an interpretation of that code.</>
+            : 'We have no guide matching that search. Choose a statement below if it describes your notice.'}
+      </p>
       <h3 className="mt-5 text-lg font-bold text-navy-800">What does your notice say?</h3>
       <ul className="mt-2 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white px-5">
         {noticeLinks.map(link => <li key={link.href}><Link className="block py-3 font-semibold text-navy-700 underline" href={link.href}>{link.text}</Link></li>)}
       </ul>
     </> : <>
-      <p className="my-4 text-slate-600">Choose the guide or example that best matches the response you received.</p>
+      <p className="my-4 text-slate-600">{refs.length
+        ? <>Guide matches use only the words “{words}”. Check the code separately above.</>
+        : 'Choose the guide or example that best matches the response you received.'}</p>
       <ul className="space-y-4">{results.map(g => <li key={g.slug}>
         <Link href={g.href} aria-labelledby={'result-' + g.slug} aria-describedby={'summary-' + g.slug}
           className="block rounded-xl border border-slate-200 bg-white p-5 hover:border-emerald-700 focus-visible:outline-offset-4">

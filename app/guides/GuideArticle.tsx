@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { brand, origin, pageSeo } from '../../lib/public/page-seo';
 import { StructuredData } from '../components/StructuredData';
-import { getPublicGuide, memberRequest } from '../../lib/public/guides';
+import { getPublicGuide, memberRequest, remittanceExample } from '../../lib/public/guides';
 
 const followUps: Record<string, { slug: string; finding: number }[]> = {
   'find-the-claim-response': [
@@ -82,6 +82,36 @@ function CaseComparison({ item }: { item: GuideCase }) {
   );
 }
 
+function RemittanceExample() {
+  const question = 'Which adjustment applies to the second service, and is there a separate remark or request for that line?';
+  return (
+    <aside className="remit-example" aria-labelledby="remit-title">
+      <p className="case-kicker">Fictional remittance · One claim</p>
+      <h3 id="remit-title">A payment arrived. Which line needs a closer look?</h3>
+      <table>
+        <caption className="sr-only">Illustrative amounts for two services on the same claim</caption>
+        <thead><tr><th scope="col">Service</th><th scope="col">Billed</th><th scope="col">Paid</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Line 1 · Visit</th><td>$90</td><td>$90</td></tr>
+          <tr><th scope="row">Line 2 · Test</th><td>$40</td><td>$0</td></tr>
+        </tbody>
+      </table>
+      <p>The account shows a $90 payment. A colleague wants to send the entire claim again.</p>
+      <details>
+        <summary>What would you check before resubmitting?</summary>
+        <p>Start with the $40 test. The visit already shows a payment, and $0 alone does not explain what happened to the test. Find the adjustment amount and any remarks attached to line 2. Check whether the payer also issued a claim-level notice.</p>
+        <p>If the payer shows a different service, compare the original submission with the received record. If the service matches, ask which decision or request remains open and check its deadline.</p>
+        <div className="guide-question">
+          <h4>Ask the payer</h4>
+          <p>“{question}”</p>
+          <CopyTextButton text={question} buttonLabel="Copy this question" />
+        </div>
+      </details>
+      <Link href="/search">Look up the codes on your remittance</Link>
+    </aside>
+  );
+}
+
 export function GuideArticle({ slug }: { slug: string }) {
   const g = guide(slug);
   const comparison = guideCases.find(c => c.slug === g.slug);
@@ -111,6 +141,7 @@ export function GuideArticle({ slug }: { slug: string }) {
       <nav className="guide-start" aria-label="Choose where to start">
         <a href="#next-steps">Choose your next step <span aria-hidden="true">↓</span></a>
         {comparison && <a href="#compare-records">Compare two records</a>}
+        {g.slug === remittanceExample.slug && <a href="#check-4">Read a remittance</a>}
         {g.slug === memberRequest.slug && <a href="#check-6">Member information requests</a>}
       </nav>
 
@@ -172,6 +203,7 @@ export function GuideArticle({ slug }: { slug: string }) {
         <section id={`check-${index + 1}`} tabIndex={-1} className="scroll-mt-24 mt-9" key={s.title}>
           <h2 className="text-2xl font-bold text-navy-800">{s.title}</h2>
           {s.paragraphs.map(p => <p className="mt-4 leading-relaxed text-slate-700" key={p}>{p}</p>)}
+          {remittanceExample.href === '/guides/' + g.slug + '#check-' + (index + 1) && <RemittanceExample />}
           {s.steps && (
             <ul className="mt-4 space-y-4">
               {s.steps.map(step => <li key={step.label} className="border-l-4 border-emerald-600 pl-4">
